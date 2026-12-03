@@ -1,10 +1,10 @@
 {
   "mappings": [
-    "/content/eds-commerce/:/",
-    "/content/eds-commerce/configuration:/.helix/config.json",
-    "/content/eds-commerce/metadata:/metadata.json"
+    "/content/e-commerce/:/",
+    "/content/e-commerce/configuration:/.helix/config.json",
+    "/content/e-commerce/metadata:/metadata.json"
   ],
   "includes": [
-    "/content/eds-commerce/"
+    "/content/e-commerce/"
   ]
 }
