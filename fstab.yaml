@@ -1,5 +1,5 @@
 mountpoints:
   /:
-    url: "https://author-p127270-e1713202.adobeaemcloud.com/bin/franklin.delivery/AjayVation/eds-commerce/main"
+    url: "https://author-p127270-e1713202.adobeaemcloud.com/bin/franklin.delivery/ajayvation/eds-commerce/main"
     type: "markup"
     suffix: ".html"
