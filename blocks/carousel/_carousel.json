@@ -8,47 +8,10 @@
         "xwalk": {
           "page": {
             "resourceType": "core/franklin/components/block/v1/block",
-            "container": true,
             "template": {
               "name": "Carousel",
               "model": "carousel",
-              "filter": "carousel-filter",
-              "initial": [
-                {
-                  "title": "Slide 1",
-                  "description": "Default slide description",
-                  "image": "",
-                  "link": ""
-                }
-              ],
-              "structure": {
-                "element": "div",
-                "classes": ["carousel"],
-                "children": [
-                  {
-                    "element": "h2",
-                    "classes": ["carousel-main-title"],
-                    "binding": "title"
-                  },
-                  {
-                    "element": "div",
-                    "classes": ["carousel-items"],
-                    "repeat": "carousel-item",
-                    "children": [
-                      {
-                        "element": "div",
-                        "classes": ["carousel-slide"],
-                        "children": [
-                          { "element": "img", "binding": "image" },
-                          { "element": "h3", "binding": "title" },
-                          { "element": "p", "binding": "description" },
-                          { "element": "a", "classes": ["button"], "binding": "link" }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
+              "filter": "carousel-filter"
             }
           }
         }
@@ -125,7 +88,9 @@
   "filters": [
     {
       "id": "carousel-filter",
-      "components": ["carousel-item"]
+      "components": [
+        "carousel-item"
+      ]
     }
   ]
 }
