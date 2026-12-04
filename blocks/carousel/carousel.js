@@ -1,158 +1,191 @@
 export default function decorate(block) {
-  // 1. Guard clause: Ensure we don't decorate the block twice during editor re-renders
-  if (block.classList.contains('carousel-initialized')) return;
-
-  // 2. Locate or create the structural layout inner element safely without wiping HTML
+  // 1. Locate or create the structural inner container safely
   let carouselInner = block.querySelector('.carousel__inner');
   if (!carouselInner) {
     carouselInner = document.createElement('div');
     carouselInner.classList.add('carousel__inner');
+    block.prepend(carouselInner);
   }
 
-  // 3. Collect the existing slides injected by the Universal Editor
-  // Filter out any buttons or controls if this runs on an update loop
-  const incomingSlides = [...block.children].filter(
-    (child) => child !== carouselInner && !child.classList.contains('carousel__control') && !child.classList.contains('carousel__dots'),
+  // 2. Collect incoming slide rows from both direct block children and existing inner wrapper
+  const existingSlides = [...carouselInner.querySelectorAll('.carousel__item')];
+  const directRows = [...block.children].filter(
+    (child) => child !== carouselInner
+      && !child.classList.contains('carousel__control')
+      && !child.classList.contains('carousel__dots'),
   );
 
-  // 4. In-place transformation of existing elements to retain all Editor metadata hooks
-  // 4. In-place transformation of existing elements to retain all Editor metadata hooks
-  incomingSlides.forEach((slide, i) => {
-    slide.classList.add('carousel__item');
-    if (i === 0) slide.classList.add('carousel__item--active');
+  const slides = directRows.length > 0 ? directRows : existingSlides;
 
-    // The editor renders fields in cell columns inside the row.
-    const columns = [...slide.children];
+  // Remove stale slide nodes if slides were deleted in the editor
+  existingSlides.forEach((oldSlide) => {
+    if (!slides.includes(oldSlide)) {
+      oldSlide.remove();
+    }
+  });
+
+  // 3. Transform slide rows in-place while preserving Universal Editor attributes
+  slides.forEach((slide, i) => {
+    slide.classList.add('carousel__item');
+    slide.classList.toggle('carousel__item--active', i === 0);
+
+    const columns = [...slide.children].filter(
+      (child) => !child.classList.contains('carousel__item-content'),
+    );
+
     if (columns.length > 0) {
-      // Check if the content container already exists to avoid duplicate stacking
       let contentContainer = slide.querySelector('.carousel__item-content');
       if (!contentContainer) {
         contentContainer = document.createElement('div');
         contentContainer.classList.add('carousel__item-content');
+      }
 
-        // FIXED: Loop through each individual column cell to look for authored content
-        columns.forEach((col) => {
-          // Look for an image, video, or picture wrapper (Banner column)
-          const img = col.querySelector('picture, img');
-          if (img) {
-            col.className = 'carousel__item-image';
-            // Leave the column in place so its tracking attributes survive
-            return;
-          }
+      columns.forEach((col) => {
+        const media = col.querySelector('picture, img, video');
+        if (media) {
+          col.classList.add('carousel__item-image');
+          return;
+        }
 
-          // Look for text, titles, descriptions, and buttons
-          const headings = col.querySelector('h1, h2, h3, h4, h5, h6');
-          if (headings) {
-            headings.className = 'carousel__item-title';
-            contentContainer.appendChild(headings);
-          }
-
-          const ctaLink = col.querySelector('a');
-          if (ctaLink) {
-            ctaLink.className = 'carousel__item-cta';
-            contentContainer.appendChild(ctaLink);
-          }
-
-          // Any other paragraph becomes description text
-          const paragraphs = [...col.querySelectorAll('p')].filter((p) => !p.querySelector('a'));
-          paragraphs.forEach((p) => {
-            p.className = 'carousel__item-desc';
-            contentContainer.appendChild(p);
-          });
-
-          // If the column has become completely empty after moving text elements, clean it up
-          if (col.innerHTML.trim() === '' && col.parentNode === slide) {
-            slide.removeChild(col);
-          }
+        const headings = col.querySelectorAll('h1, h2, h3, h4, h5, h6');
+        headings.forEach((heading) => {
+          heading.classList.add('carousel__item-title');
+          contentContainer.append(heading);
         });
 
-        // Append our beautifully structured text card to the slide container
-        slide.appendChild(contentContainer);
+        const links = col.querySelectorAll('a');
+        links.forEach((link) => {
+          link.classList.add('carousel__item-cta');
+          contentContainer.append(link);
+        });
+
+        const paragraphs = [...col.querySelectorAll('p')].filter(
+          (p) => !p.querySelector('a') && !p.querySelector('picture, img, video'),
+        );
+        paragraphs.forEach((p) => {
+          p.classList.add('carousel__item-desc');
+          contentContainer.append(p);
+        });
+      });
+
+      if (contentContainer.children.length > 0) {
+        slide.append(contentContainer);
+      } else {
+        contentContainer.remove();
       }
     }
-    // Reparent the fully mapped slide element directly into our carousel wrapper
-    carouselInner.appendChild(slide);
+
+    carouselInner.append(slide);
   });
 
-  block.prepend(carouselInner);
-
-  // 5. Inject Navigation Controls conditionally if they aren't already present
+  // 4. Inject or reuse Navigation Controls & Dots
   let leftBtn = block.querySelector('.carousel__control--left');
-  let rightBtn = block.querySelector('.carousel__control--right');
-  let dots = block.querySelector('.carousel__dots');
-
   if (!leftBtn) {
     leftBtn = document.createElement('button');
+    leftBtn.type = 'button';
     leftBtn.classList.add('carousel__control', 'carousel__control--left');
     leftBtn.setAttribute('aria-label', 'Previous slide');
-    leftBtn.innerHTML = '‹';
-    block.appendChild(leftBtn);
+    leftBtn.textContent = '‹';
+    block.append(leftBtn);
   }
 
+  let rightBtn = block.querySelector('.carousel__control--right');
   if (!rightBtn) {
     rightBtn = document.createElement('button');
+    rightBtn.type = 'button';
     rightBtn.classList.add('carousel__control', 'carousel__control--right');
     rightBtn.setAttribute('aria-label', 'Next slide');
-    rightBtn.innerHTML = '›';
-    block.appendChild(rightBtn);
+    rightBtn.textContent = '›';
+    block.append(rightBtn);
   }
 
+  let dots = block.querySelector('.carousel__dots');
   if (!dots) {
     dots = document.createElement('div');
     dots.classList.add('carousel__dots');
-    block.appendChild(dots);
+    block.append(dots);
   }
 
-  // Clear stale dots if this loop is processing a fresh element update tracking loop
-  dots.innerHTML = '';
-  incomingSlides.forEach((_, i) => {
+  dots.textContent = '';
+  slides.forEach((_, i) => {
     const dot = document.createElement('button');
+    dot.type = 'button';
     dot.classList.add('carousel__dot');
     if (i === 0) dot.classList.add('carousel__dot--active');
     dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
-    dot.dataset.index = i;
-    dots.appendChild(dot);
+    dot.dataset.index = String(i);
+    dots.append(dot);
   });
 
-  // 6. Component Interactive Behaviors
+  const showControls = slides.length > 1;
+  leftBtn.hidden = !showControls;
+  rightBtn.hidden = !showControls;
+  dots.hidden = !showControls;
+
+  // 5. Interactive State & Controls
   let currentIndex = 0;
-  const items = carouselInner.querySelectorAll('.carousel__item');
-  const dotBtns = dots.querySelectorAll('.carousel__dot');
+  const items = [...carouselInner.querySelectorAll('.carousel__item')];
+  const dotBtns = [...dots.querySelectorAll('.carousel__dot')];
 
   function goToSlide(index) {
     if (items.length === 0) return;
     items[currentIndex]?.classList.remove('carousel__item--active');
     dotBtns[currentIndex]?.classList.remove('carousel__dot--active');
-    currentIndex = (index + items.length) % items.length;
+
+    currentIndex = ((index % items.length) + items.length) % items.length;
+
     items[currentIndex]?.classList.add('carousel__item--active');
     dotBtns[currentIndex]?.classList.add('carousel__dot--active');
   }
 
-  // Re-bind listeners safely to dynamic nodes
-  leftBtn.replaceWith(leftBtn.cloneNode(true));
-  rightBtn.replaceWith(rightBtn.cloneNode(true));
-  leftBtn = block.querySelector('.carousel__control--left');
-  rightBtn = block.querySelector('.carousel__control--right');
+  const freshLeftBtn = leftBtn.cloneNode(true);
+  const freshRightBtn = rightBtn.cloneNode(true);
+  leftBtn.replaceWith(freshLeftBtn);
+  rightBtn.replaceWith(freshRightBtn);
 
-  leftBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
-  rightBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+  freshLeftBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+  freshRightBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
 
-  dots.querySelectorAll('.carousel__dot').forEach((dot, i) => {
+  dotBtns.forEach((dot, i) => {
     dot.addEventListener('click', () => goToSlide(i));
   });
 
-  let timer = setInterval(() => goToSlide(currentIndex + 1), 5000);
-  block.addEventListener('mouseenter', () => clearInterval(timer));
-  block.addEventListener('mouseleave', () => {
-    clearInterval(timer);
-    timer = setInterval(() => goToSlide(currentIndex + 1), 5000);
-  });
+  // Reset any previous auto-advance timer before starting a fresh one
+  if (block.dataset.carouselTimerId) {
+    clearInterval(Number(block.dataset.carouselTimerId));
+    delete block.dataset.carouselTimerId;
+  }
 
-  block.setAttribute('tabindex', '0');
-  block.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
-    if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
-  });
+  function startTimer() {
+    if (items.length <= 1) return;
+    if (block.dataset.carouselTimerId) {
+      clearInterval(Number(block.dataset.carouselTimerId));
+    }
+    const id = window.setInterval(() => goToSlide(currentIndex + 1), 5000);
+    block.dataset.carouselTimerId = String(id);
+  }
+
+  function stopTimer() {
+    if (block.dataset.carouselTimerId) {
+      clearInterval(Number(block.dataset.carouselTimerId));
+      delete block.dataset.carouselTimerId;
+    }
+  }
+
+  startTimer();
+
+  if (!block.dataset.carouselEventsBound) {
+    block.addEventListener('mouseenter', stopTimer);
+    block.addEventListener('mouseleave', startTimer);
+
+    block.setAttribute('tabindex', '0');
+    block.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+      if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+    });
+
+    block.dataset.carouselEventsBound = 'true';
+  }
 
   block.classList.add('carousel-initialized');
 }
