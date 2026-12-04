@@ -13,6 +13,14 @@
               "name": "Carousel",
               "model": "carousel",
               "filter": "carousel-filter",
+              "initial": [
+                {
+                  "title": "Slide 1",
+                  "description": "Default slide description",
+                  "image": "",
+                  "link": ""
+                }
+              ],
               "structure": {
                 "element": "div",
                 "classes": ["carousel"],
@@ -34,27 +42,13 @@
                           { "element": "img", "binding": "image" },
                           { "element": "h3", "binding": "title" },
                           { "element": "p", "binding": "description" },
-                          {
-                            "element": "a",
-                            "classes": ["button"],
-                            "binding": "link",
-                            "textContent": "ctaText"
-                          }
+                          { "element": "a", "classes": ["button"], "binding": "link" }
                         ]
                       }
                     ]
                   }
                 ]
-              },
-              "initial": []
-            }
-          },
-          "pagebuilder": {
-            "icon": "images",
-            "template": {
-              "name": "Carousel",
-              "model": "carousel",
-              "initial": []
+              }
             }
           }
         }
@@ -102,6 +96,12 @@
       "id": "carousel-item",
       "fields": [
         {
+          "component": "reference",
+          "name": "image",
+          "label": "Slide Image",
+          "valueType": "string"
+        },
+        {
           "component": "text",
           "name": "title",
           "label": "Slide Title",
@@ -111,18 +111,6 @@
           "component": "text",
           "name": "description",
           "label": "Slide Description",
-          "valueType": "string"
-        },
-        {
-          "component": "reference",
-          "name": "image",
-          "label": "Slide Image",
-          "valueType": "string"
-        },
-        {
-          "component": "text",
-          "name": "ctaText",
-          "label": "Button Text",
           "valueType": "string"
         },
         {
