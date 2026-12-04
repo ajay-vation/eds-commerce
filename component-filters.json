@@ -16,7 +16,9 @@
       "cards",
       "columns",
       "fragment",
-      "carousel"
+      "carousel",
+      "feature-list",
+      "teaser"
     ]
   },
   {
@@ -44,6 +46,12 @@
       "image",
       "button",
       "title"
+    ]
+  },
+  {
+    "id": "feature-list",
+    "components": [
+      "teaser"
     ]
   }
 ]

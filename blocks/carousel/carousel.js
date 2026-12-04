@@ -7,15 +7,38 @@ export default function decorate(block) {
     block.prepend(carouselInner);
   }
 
-  // 2. Collect incoming slide rows from both direct block children and existing inner wrapper
+  // 2. Collect candidate rows (exclude inner wrapper, controls, and dots)
   const existingSlides = [...carouselInner.querySelectorAll('.carousel__item')];
-  const directRows = [...block.children].filter(
+  const candidateRows = [...block.children].filter(
     (child) => child !== carouselInner
       && !child.classList.contains('carousel__control')
       && !child.classList.contains('carousel__dots'),
   );
 
-  const slides = directRows.length > 0 ? directRows : existingSlides;
+  // Separate parent carousel field rows from actual slide item rows
+  const slideRows = [];
+  const metaRows = [];
+
+  candidateRows.forEach((row) => {
+    const hasMedia = Boolean(row.querySelector('picture, img, video'));
+
+    if (hasMedia || row.classList.contains('carousel__item') || slideRows.length > 0) {
+      slideRows.push(row);
+    } else {
+      metaRows.push(row);
+    }
+  });
+
+  // Extract optional style variant from parent rows if present, then remove meta rows
+  metaRows.forEach((metaRow) => {
+    const val = metaRow.textContent.trim().toLowerCase();
+    if (val === 'minimal' || val === 'default') {
+      block.classList.add(`carousel--${val}`);
+    }
+    metaRow.remove();
+  });
+
+  const slides = slideRows.length > 0 ? slideRows : existingSlides;
 
   // Remove stale slide nodes if slides were deleted in the editor
   existingSlides.forEach((oldSlide) => {
@@ -23,6 +46,11 @@ export default function decorate(block) {
       oldSlide.remove();
     }
   });
+
+  const descClasses = [
+    'carousel__item-title',
+    'carousel__item-desc',
+  ];
 
   // 3. Transform slide rows in-place while preserving Universal Editor attributes
   slides.forEach((slide, i) => {
@@ -40,6 +68,8 @@ export default function decorate(block) {
         contentContainer.classList.add('carousel__item-content');
       }
 
+      const collectedParagraphs = [];
+
       columns.forEach((col) => {
         const media = col.querySelector('picture, img, video');
         if (media) {
@@ -53,19 +83,31 @@ export default function decorate(block) {
           contentContainer.append(heading);
         });
 
-        const links = col.querySelectorAll('a');
-        links.forEach((link) => {
-          link.classList.add('carousel__item-cta');
-          contentContainer.append(link);
-        });
-
         const paragraphs = [...col.querySelectorAll('p')].filter(
-          (p) => !p.querySelector('a') && !p.querySelector('picture, img, video'),
+          (p) => !p.querySelector('picture, img, video'),
         );
-        paragraphs.forEach((p) => {
-          p.classList.add('carousel__item-desc');
+        collectedParagraphs.push(...paragraphs);
+      });
+
+      collectedParagraphs.forEach((p, idx) => {
+        const isLastCta = collectedParagraphs.length > 1
+          && idx === collectedParagraphs.length - 1;
+
+        if (isLastCta) {
+          const existingLink = p.querySelector('a');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'carousel__item-cta';
+          btn.textContent = (existingLink ? existingLink.textContent : p.textContent).trim();
+          if (existingLink?.href) {
+            btn.dataset.href = existingLink.href;
+          }
+          p.remove();
+          contentContainer.append(btn);
+        } else {
+          p.classList.add(descClasses[idx % descClasses.length]);
           contentContainer.append(p);
-        });
+        }
       });
 
       if (contentContainer.children.length > 0) {
@@ -73,6 +115,26 @@ export default function decorate(block) {
       } else {
         contentContainer.remove();
       }
+
+      // Clean up or hide leftover empty non-media column cells after moving content
+      [...slide.children].forEach((child) => {
+        if (child === contentContainer || child.classList.contains('carousel__item-image')) {
+          return;
+        }
+        const hasRemainingContent = child.textContent.trim().length > 0
+          || child.querySelector('picture, img, video, h1, h2, h3, h4, h5, h6, a, button, p');
+        if (!hasRemainingContent) {
+          const hasEditorAttr = [...child.attributes].some(
+            (attr) => attr.name.startsWith('data-aue-') || attr.name.startsWith('data-richtext-'),
+          );
+          if (!hasEditorAttr) {
+            child.remove();
+          } else {
+            child.classList.add('carousel__item-col--empty');
+            child.hidden = true;
+          }
+        }
+      });
     }
 
     carouselInner.append(slide);
@@ -150,7 +212,6 @@ export default function decorate(block) {
     dot.addEventListener('click', () => goToSlide(i));
   });
 
-  // Reset any previous auto-advance timer before starting a fresh one
   if (block.dataset.carouselTimerId) {
     clearInterval(Number(block.dataset.carouselTimerId));
     delete block.dataset.carouselTimerId;

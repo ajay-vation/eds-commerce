@@ -1,0 +1,33 @@
+.teaser__item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.teaser__media img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.teaser__title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #2c2828;
+}
+
+.teaser__description,
+.teaser__description p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #4a4545;
+}
+
+.teaser__cta {
+  margin-top: 12px;
+  display: inline-block;
+}
