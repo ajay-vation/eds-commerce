@@ -3,7 +3,7 @@
   padding: 24px 16px;
 }
 
-.feature-list__items {
+.feature-list-items {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -15,13 +15,13 @@
   max-width: 1200px;
 }
 
-.feature-list .teaser__item {
+.feature-list .teaser-item {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-.feature-list .teaser__media {
+.feature-list .teaser-media {
   flex-shrink: 0;
   width: 48px;
   height: 48px;
@@ -30,14 +30,14 @@
   justify-content: center;
 }
 
-.feature-list .teaser__media img {
+.feature-list .teaser-media img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.feature-list .teaser__title {
+.feature-list .teaser-title {
   margin: 0 0 4px;
   font-size: 16px;
   font-weight: 500;
@@ -45,26 +45,26 @@
   color: #2c2828;
 }
 
-.feature-list .teaser__description,
-.feature-list .teaser__description p {
+.feature-list .teaser-description,
+.feature-list .teaser-description p {
   margin: 0;
   font-size: 15px;
   line-height: 1.4;
   color: #4a4545;
 }
 
-.feature-list .teaser__cta {
+.feature-list .teaser-cta {
   margin-top: 12px;
   display: inline-block;
 }
 
 /* Vertical Cards variant */
-.feature-list.vertical .teaser__item {
+.feature-list.vertical .teaser-item {
   flex-direction: column;
   text-align: center;
 }
 
-.feature-list.vertical .teaser__media {
+.feature-list.vertical .teaser-media {
   width: 100%;
   height: auto;
 }
