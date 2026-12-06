@@ -161,33 +161,63 @@
     ]
   },
   {
+    "id": "carousel",
+    "fields": [
+      {
+        "component": "text",
+        "name": "title",
+        "label": "Carousel Main Title",
+        "valueType": "string"
+      },
+      {
+        "component": "multiselect",
+        "name": "style",
+        "label": "Style Variant",
+        "options": [
+          {
+            "name": "Default",
+            "value": "default"
+          },
+          {
+            "name": "Minimal",
+            "value": "minimal"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "carousel-item",
     "fields": [
       {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "multi": false
-      },
-      {
-        "component": "richtext",
+        "component": "text",
         "name": "title",
-        "value": "",
-        "label": "Title",
+        "label": "Slide Title",
         "valueType": "string"
       },
       {
-        "component": "richtext",
+        "component": "text",
         "name": "description",
-        "value": "",
-        "label": "Description",
+        "label": "Slide Description",
         "valueType": "string"
       },
       {
-        "component": "aem-content",
+        "component": "reference",
+        "name": "image",
+        "label": "Slide Image",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "ctaText",
+        "label": "Button Text",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
         "name": "link",
-        "label": "Button Link"
+        "label": "Button Link URL",
+        "valueType": "string"
       }
     ]
   },

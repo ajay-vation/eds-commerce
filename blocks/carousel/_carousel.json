@@ -1,23 +1,69 @@
 {
   "definitions": [
     {
-      "title": "Carousel",
       "id": "carousel",
+      "title": "Carousel",
+      "category": "Layout",
       "plugins": {
         "xwalk": {
           "page": {
             "resourceType": "core/franklin/components/block/v1/block",
+            "container": true,
             "template": {
               "name": "Carousel",
-              "filter": "carousel"
+              "model": "carousel",
+              "filter": "carousel-filter",
+              "structure": {
+                "element": "div",
+                "classes": ["carousel"],
+                "children": [
+                  {
+                    "element": "h2",
+                    "classes": ["carousel-main-title"],
+                    "binding": "title"
+                  },
+                  {
+                    "element": "div",
+                    "classes": ["carousel-items"],
+                    "repeat": "carousel-item",
+                    "children": [
+                      {
+                        "element": "div",
+                        "classes": ["carousel-slide"],
+                        "children": [
+                          { "element": "img", "binding": "image" },
+                          { "element": "h3", "binding": "title" },
+                          { "element": "p", "binding": "description" },
+                          {
+                            "element": "a",
+                            "classes": ["button"],
+                            "binding": "link",
+                            "textContent": "ctaText"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "initial": []
+            }
+          },
+          "pagebuilder": {
+            "icon": "images",
+            "template": {
+              "name": "Carousel",
+              "model": "carousel",
+              "initial": []
             }
           }
         }
       }
     },
     {
-      "title": "Carousel Item",
       "id": "carousel-item",
+      "title": "Carousel Item",
+      "category": "Layout",
       "plugins": {
         "xwalk": {
           "page": {
@@ -33,40 +79,64 @@
   ],
   "models": [
     {
+      "id": "carousel",
+      "fields": [
+        {
+          "component": "text",
+          "name": "title",
+          "label": "Carousel Main Title",
+          "valueType": "string"
+        },
+        {
+          "component": "multiselect",
+          "name": "style",
+          "label": "Style Variant",
+          "options": [
+            { "name": "Default", "value": "default" },
+            { "name": "Minimal", "value": "minimal" }
+          ]
+        }
+      ]
+    },
+    {
       "id": "carousel-item",
       "fields": [
         {
-          "component": "reference",
-          "valueType": "string",
-          "name": "image",
-          "label": "Image",
-          "multi": false
-        },
-        {
-          "component": "richtext",
+          "component": "text",
           "name": "title",
-          "value": "",
-          "label": "Title",
+          "label": "Slide Title",
           "valueType": "string"
         },
         {
-          "component": "richtext",
+          "component": "text",
           "name": "description",
-          "value": "",
-          "label": "Description",
+          "label": "Slide Description",
           "valueType": "string"
         },
         {
-          "component": "aem-content",
+          "component": "reference",
+          "name": "image",
+          "label": "Slide Image",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
+          "name": "ctaText",
+          "label": "Button Text",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
           "name": "link",
-          "label": "Button Link"
+          "label": "Button Link URL",
+          "valueType": "string"
         }
       ]
     }
   ],
   "filters": [
     {
-      "id": "carousel",
+      "id": "carousel-filter",
       "components": ["carousel-item"]
     }
   ]
