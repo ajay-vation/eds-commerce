@@ -1,4 +1,3 @@
-
 {
   "definitions": [
     {
@@ -58,11 +57,9 @@
           "valueType": "string"
         },
         {
-          "component": "text",
-          "name": "ctaText",
-          "value": "",
-          "label": "Button Text",
-          "valueType": "string"
+          "component": "aem-content",
+          "name": "link",
+          "label": "Button Link"
         }
       ]
     }
@@ -70,9 +67,7 @@
   "filters": [
     {
       "id": "carousel",
-      "components": [
-        "carousel-item"
-      ]
+      "components": ["carousel-item"]
     }
   ]
 }
