@@ -68,13 +68,29 @@
           "component": "richtext",
           "name": "title",
           "label": "Slide Title",
-          "valueType": "string"
+          "valueType": "string",
+          "value": "<p>Slide Heading</p>"
         },
         {
           "component": "richtext",
           "name": "description",
           "label": "Slide Description",
-          "valueType": "string"
+          "valueType": "string",
+          "value": "<p>Add slide description here.</p>"
+        },
+        {
+          "component": "text",
+          "name": "ctaLabel",
+          "label": "Button Label",
+          "valueType": "string",
+          "value": "Learn More"
+        },
+        {
+          "component": "text",
+          "name": "ctaUrl",
+          "label": "Button Link URL",
+          "valueType": "string",
+          "value": "/"
         }
       ]
     }
@@ -82,10 +98,7 @@
   "filters": [
     {
       "id": "carousel-filter",
-      "components": [
-        "carousel-item",
-        "button"
-      ]
+      "components": ["carousel-item"]
     }
   ]
 }
