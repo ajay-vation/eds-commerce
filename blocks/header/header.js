@@ -19,11 +19,17 @@ function getCurrentLocale(pathname = window.location.pathname) {
   return match ? match[1].toLowerCase() : 'en';
 }
 
-function getTargetPath(targetLocale, pathname = window.location.pathname, search = window.location.search) {
+function getTargetPath(
+  targetLocale,
+  pathname = window.location.pathname,
+  search = window.location.search,
+) {
   // Strip any existing /en or /fr prefix so we can apply the selected locale cleanly
   const stripped = pathname.replace(/^\/(?:en|fr)(?=\/|$)/i, '') || '/';
   const normalizedBase = stripped.startsWith('/') ? stripped : `/${stripped}`;
-  const localePath = normalizedBase === '/' ? `/${targetLocale}/` : `/${targetLocale}${normalizedBase}`;
+  const localePath = normalizedBase === '/'
+    ? `/${targetLocale}/`
+    : `/${targetLocale}${normalizedBase}`;
   return `${localePath}${search}`;
 }
 
