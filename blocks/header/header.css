@@ -237,7 +237,7 @@ header nav .nav-sections ul > li > ul > li {
     transform: translateY(-25%) rotate(315deg);
   }
 
-  /* Top-level horizontal bar */
+  /* 1. Top-level horizontal bar */
   header nav .nav-sections .default-content-wrapper > ul {
     display: flex;
     align-items: stretch;
@@ -246,110 +246,22 @@ header nav .nav-sections ul > li > ul > li {
     margin: 0;
   }
 
-  header nav .nav-sections .default-content-wrapper > ul > li {
-    flex: 0 1 auto;
-    position: relative;
-    display: flex;
-    align-items: center;
-    height: 100%;
-    box-shadow: inset 0 0 0 0 #6d28d9;
-    transition: box-shadow 0.2s ease, color 0.15s ease;
-  }
-
-  header nav .nav-sections .default-content-wrapper > ul > li:hover,
-  header nav .nav-sections .default-content-wrapper > ul > li:focus-within {
-    box-shadow: inset 0 -3px 0 0 #6d28d9;
-  }
-
-  /* Invisible hover bridge so cursor doesn't lose hover between trigger and panel */
-  header nav .nav-sections .default-content-wrapper > ul > li.nav-drop::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 18px;
-  }
-
-  /* Hidden by default */
+  /* 2. Base dropdown items & nested lists (before :hover / :focus-within / [aria-expanded]) */
   header nav .nav-sections .default-content-wrapper > ul > li > ul {
     display: none;
   }
 
-  header nav .nav-sections .default-content-wrapper > ul > li > p,
-  header nav .nav-sections .default-content-wrapper > ul > li > a {
-    display: flex;
-    align-items: center;
-    height: 100%;
-    margin: 0;
-  }
-
-  /* Show mega-menu card on hover, focus-within, or aria-expanded="true" */
-  header nav .nav-sections .default-content-wrapper > ul > li:hover > ul,
-  header nav .nav-sections .default-content-wrapper > ul > li:focus-within > ul,
-  header nav .nav-sections .default-content-wrapper > ul > li[aria-expanded="true"] > ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 0 48px;
-    position: fixed;
-    left: 50%;
-    top: var(--nav-height, 72px);
-    transform: translateX(-50%);
-    width: min(848px, calc(100vw - 48px));
-    padding: 36px 40px 36px 310px;
-    margin: 0;
-    background-color: var(--light-color, #fff);
-    white-space: normal;
-    z-index: 10;
-  }
-
-  /* Left featured visual panel inside the dropdown card */
-  header nav .nav-sections .default-content-wrapper > ul > li:hover > ul::before,
-  header nav .nav-sections .default-content-wrapper > ul > li:focus-within > ul::before,
-  header nav .nav-sections .default-content-wrapper > ul > li[aria-expanded="true"] > ul::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 270px;
-    background:
-      linear-gradient(155deg, rgb(32 22 92 / 72%), rgb(168 38 148 / 55%)),
-      var(--mega-menu-image, none) center / cover no-repeat;
-    background-color: #1f164d;
-  }
-
-  /* Optional category header row above the 2 columns (via data-menu-title) */
-  header nav .nav-sections .default-content-wrapper > ul > li:hover > ul::after,
-  header nav .nav-sections .default-content-wrapper > ul > li:focus-within > ul::after,
-  header nav .nav-sections .default-content-wrapper > ul > li[aria-expanded="true"] > ul::after {
-    content: attr(data-menu-title) " \203A";
-    grid-column: 1 / -1;
-    order: -1;
-    font-size: 1.5rem;
-    font-weight: 400;
-    line-height: 1.25;
-    margin-bottom: 18px;
-  }
-
-  /* Right-side arrow hidden until hover/focus on links (lowest specificity first) */
-  header nav .nav-sections .default-content-wrapper > ul > li > ul a::after {
-    content: "\203A";
-    font-size: 1.6em;
-    line-height: 1;
-    opacity: 0;
-    transform: translateX(-4px);
-    transition: opacity 0.15s ease, transform 0.15s ease;
-  }
-
-  header nav .nav-sections .default-content-wrapper > ul > li > ul a:hover::after,
-  header nav .nav-sections .default-content-wrapper > ul > li > ul a:focus-visible::after {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-  /* Individual items inside the two-column grid with hairline dividers */
   header nav .nav-sections .default-content-wrapper > ul > li > ul > li {
+    padding: 0;
+    border-bottom: 1px solid rgb(0 0 0 / 7%);
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > ul {
+    display: block;
+    margin-top: 4px;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > ul > li {
     padding: 0;
     border-bottom: 1px solid rgb(0 0 0 / 7%);
   }
@@ -370,17 +282,6 @@ header nav .nav-sections ul > li > ul > li {
     transition: color 0.15s ease;
   }
 
-  /* Nested sub-items under each sub-children heading */
-  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > ul {
-    display: block;
-    margin-top: 4px;
-  }
-
-  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > ul > li {
-    padding: 0;
-    border-bottom: 1px solid rgb(0 0 0 / 7%);
-  }
-
   header nav .nav-sections .default-content-wrapper > ul > li > ul > li > ul > li > a {
     display: flex;
     align-items: center;
@@ -395,7 +296,86 @@ header nav .nav-sections ul > li > ul > li {
     transition: color 0.15s ease;
   }
 
-  /* Sub-children heading (items with a nested ul) */
+  /* 3. Top-level items & hover bridge */
+  header nav .nav-sections .default-content-wrapper > ul > li {
+    flex: 0 1 auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    box-shadow: inset 0 0 0 0 #6d28d9;
+    transition: box-shadow 0.2s ease, color 0.15s ease;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li.nav-drop::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 18px;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > p,
+  header nav .nav-sections .default-content-wrapper > ul > li > a {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    margin: 0;
+  }
+
+  /* 4. Hover / focus-within / expanded states */
+  header nav .nav-sections .default-content-wrapper > ul > li:hover,
+  header nav .nav-sections .default-content-wrapper > ul > li:focus-within {
+    box-shadow: inset 0 -3px 0 0 #6d28d9;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li:hover > ul,
+  header nav .nav-sections .default-content-wrapper > ul > li:focus-within > ul,
+  header nav .nav-sections .default-content-wrapper > ul > li[aria-expanded="true"] > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 48px;
+    position: fixed;
+    left: 50%;
+    top: var(--nav-height, 72px);
+    transform: translateX(-50%);
+    width: min(848px, calc(100vw - 48px));
+    padding: 36px 40px 36px 310px;
+    margin: 0;
+    background-color: var(--light-color, #fff);
+    white-space: normal;
+    z-index: 10;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li:hover > ul::before,
+  header nav .nav-sections .default-content-wrapper > ul > li:focus-within > ul::before,
+  header nav .nav-sections .default-content-wrapper > ul > li[aria-expanded="true"] > ul::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 270px;
+    background:
+      linear-gradient(155deg, rgb(32 22 92 / 72%), rgb(168 38 148 / 55%)),
+      var(--mega-menu-image, none) center / cover no-repeat;
+    background-color: #1f164d;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li:hover > ul::after,
+  header nav .nav-sections .default-content-wrapper > ul > li:focus-within > ul::after,
+  header nav .nav-sections .default-content-wrapper > ul > li[aria-expanded="true"] > ul::after {
+    content: attr(data-menu-title) " \203A";
+    grid-column: 1 / -1;
+    order: -1;
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.25;
+    margin-bottom: 18px;
+  }
+
+  /* 5. Sub-children headings & link hover/focus/arrow states */
   header nav .nav-sections .default-content-wrapper > ul > li > ul > li:has(> ul) {
     font-size: 1.125rem;
     font-weight: 500;
@@ -410,6 +390,21 @@ header nav .nav-sections ul > li > ul > li {
     font-size: 1.125rem;
     font-weight: 400;
     line-height: 1.35;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul a::after {
+    content: "\203A";
+    font-size: 1.6em;
+    line-height: 1;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul a:hover::after,
+  header nav .nav-sections .default-content-wrapper > ul > li > ul a:focus-visible::after {
+    opacity: 1;
+    transform: translateX(0);
   }
 
   header nav .nav-sections .default-content-wrapper > ul > li > ul > li > a:hover,
