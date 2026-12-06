@@ -190,21 +190,21 @@
     "id": "carousel-item",
     "fields": [
       {
-        "component": "text",
+        "component": "reference",
+        "name": "image",
+        "label": "Slide Image",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
         "name": "title",
         "label": "Slide Title",
         "valueType": "string"
       },
       {
-        "component": "text",
+        "component": "richtext",
         "name": "description",
         "label": "Slide Description",
-        "valueType": "string"
-      },
-      {
-        "component": "reference",
-        "name": "image",
-        "label": "Slide Image",
         "valueType": "string"
       },
       {
