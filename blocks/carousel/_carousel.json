@@ -8,10 +8,53 @@
         "xwalk": {
           "page": {
             "resourceType": "core/franklin/components/block/v1/block",
+            "container": true,
             "template": {
               "name": "Carousel",
               "model": "carousel",
-              "filter": "carousel-filter"
+              "filter": "carousel-filter",
+              "structure": {
+                "element": "div",
+                "classes": ["carousel"],
+                "children": [
+                  {
+                    "element": "h2",
+                    "classes": ["carousel-main-title"],
+                    "binding": "title"
+                  },
+                  {
+                    "element": "div",
+                    "classes": ["carousel-items"],
+                    "repeat": "carousel-item",
+                    "children": [
+                      {
+                        "element": "div",
+                        "classes": ["carousel-slide"],
+                        "children": [
+                          { "element": "img", "binding": "image" },
+                          { "element": "h3", "binding": "title" },
+                          { "element": "p", "binding": "description" },
+                          {
+                            "element": "a",
+                            "classes": ["button"],
+                            "binding": "link",
+                            "textContent": "ctaText"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "initial": []
+            }
+          },
+          "pagebuilder": {
+            "icon": "images",
+            "template": {
+              "name": "Carousel",
+              "model": "carousel",
+              "initial": []
             }
           }
         }
@@ -59,12 +102,6 @@
       "id": "carousel-item",
       "fields": [
         {
-          "component": "reference",
-          "name": "image",
-          "label": "Slide Image",
-          "valueType": "string"
-        },
-        {
           "component": "text",
           "name": "title",
           "label": "Slide Title",
@@ -74,6 +111,18 @@
           "component": "text",
           "name": "description",
           "label": "Slide Description",
+          "valueType": "string"
+        },
+        {
+          "component": "reference",
+          "name": "image",
+          "label": "Slide Image",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
+          "name": "ctaText",
+          "label": "Button Text",
           "valueType": "string"
         },
         {
@@ -88,9 +137,7 @@
   "filters": [
     {
       "id": "carousel-filter",
-      "components": [
-        "carousel-item"
-      ]
+      "components": ["carousel-item"]
     }
   ]
 }
