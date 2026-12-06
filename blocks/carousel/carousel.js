@@ -1,16 +1,40 @@
+function ensureBackgroundVideo(block) {
+  let bgVideo = block.querySelector('.carousel-bg-video');
+  if (bgVideo) return bgVideo;
+
+  bgVideo = document.createElement('video');
+  bgVideo.className = 'carousel-bg-video';
+  bgVideo.autoplay = true;
+  bgVideo.muted = true;
+  bgVideo.loop = true;
+  bgVideo.playsInline = true;
+  bgVideo.preload = 'metadata';
+
+  const source = document.createElement('source');
+  source.src = '/assets/updatedherovideo.mp4';
+  source.type = 'video/mp4';
+
+  bgVideo.append(source);
+  block.prepend(bgVideo);
+  return bgVideo;
+}
+
 export default function decorate(block) {
+  const bgVideo = ensureBackgroundVideo(block);
+
   // 1. Locate or create the structural inner container safely
   let carouselInner = block.querySelector('.carousel__inner');
   if (!carouselInner) {
     carouselInner = document.createElement('div');
     carouselInner.classList.add('carousel__inner');
-    block.prepend(carouselInner);
+    bgVideo.after(carouselInner);
   }
 
-  // 2. Collect candidate rows (exclude inner wrapper, controls, and dots)
+  // 2. Collect candidate rows (exclude bg video, inner wrapper, controls, and dots)
   const existingSlides = [...carouselInner.querySelectorAll('.carousel__item')];
   const candidateRows = [...block.children].filter(
-    (child) => child !== carouselInner
+    (child) => child !== bgVideo
+      && child !== carouselInner
       && !child.classList.contains('carousel__control')
       && !child.classList.contains('carousel__dots'),
   );

@@ -4,9 +4,151 @@ import { loadFragment } from '../fragment/fragment.js';
 // media query match that indicates mobile/tablet width
 const isDesktop = window.matchMedia('(min-width: 900px)');
 
+const SUPPORTED_LOCALES = [
+  { code: 'en', label: 'English' },
+  { code: 'fr', label: 'Français' },
+];
+
+const MEGA_MENU_IMAGE_MAP = {
+  solutions: '/icons/mega-solutions.jpg',
+  technology: '/icons/mega-technology.jpg',
+};
+
+function getCurrentLocale(pathname = window.location.pathname) {
+  const match = pathname.match(/^\/(fr)(?:\/|$)/i);
+  return match ? match[1].toLowerCase() : 'en';
+}
+
+function getTargetPath(targetLocale, pathname = window.location.pathname, search = window.location.search) {
+  // Strip any existing /en or /fr prefix so we can apply the selected locale cleanly
+  const stripped = pathname.replace(/^\/(?:en|fr)(?=\/|$)/i, '') || '/';
+  const normalizedBase = stripped.startsWith('/') ? stripped : `/${stripped}`;
+  const localePath = normalizedBase === '/' ? `/${targetLocale}/` : `/${targetLocale}${normalizedBase}`;
+  return `${localePath}${search}`;
+}
+
+function createLanguageDropdown() {
+  const currentLocale = getCurrentLocale();
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'lang-switcher';
+  const icon = document.createElement('span');
+  icon.classList.add('icon', 'icon-globe');
+
+  fetch(`${window.hlx?.codeBasePath || ''}/icons/globe.svg`)
+    .then((resp) => (resp.ok ? resp.text() : ''))
+    .then((svgText) => {
+      icon.innerHTML = svgText;
+    });
+
+  wrapper.append(icon);
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', 'Select language');
+
+  SUPPORTED_LOCALES.forEach(({ code, label }) => {
+    const option = document.createElement('option');
+    option.value = code;
+    option.textContent = label;
+    option.selected = code === currentLocale;
+    select.append(option);
+  });
+
+  select.addEventListener('change', (e) => {
+    window.location.assign(getTargetPath(e.target.value));
+  });
+
+  wrapper.append(select);
+  return wrapper;
+}
+
+function getDirectLabelText(li) {
+  const directEl = li.querySelector(':scope > a, :scope > p');
+  if (directEl?.textContent?.trim()) {
+    return directEl.textContent.trim();
+  }
+
+  return [...li.childNodes]
+    .filter((node) => node.nodeType === Node.TEXT_NODE)
+    .map((node) => node.textContent.trim())
+    .join(' ')
+    .trim();
+}
+
+function getListItemText(li) {
+  const directEl = li.querySelector(':scope > p, :scope > a');
+  if (directEl?.textContent?.trim()) {
+    return directEl.textContent.trim();
+  }
+
+  return [...li.childNodes]
+    .filter((node) => node.nodeType === Node.TEXT_NODE)
+    .map((node) => node.textContent.trim())
+    .join(' ')
+    .trim();
+}
+
+function hydrateMegaMenu(navSections) {
+  const topItems = navSections.querySelectorAll(':scope .default-content-wrapper > ul > li');
+
+  topItems.forEach((li) => {
+    const subUl = li.querySelector(':scope > ul');
+    if (!subUl) return;
+
+    // Populate main menu title so CSS ::after renders "Solutions ›" / "Technology ›"
+    const titleText = getDirectLabelText(li);
+    if (titleText) {
+      subUl.dataset.menuTitle = titleText;
+    }
+
+    // Look for a text-authored marker item like "image: /path/to/img.jpg" or "menu-image: key"
+    const markerLi = [...subUl.querySelectorAll(':scope > li')].find((childLi) => {
+      if (childLi.querySelector(':scope > ul')) return false;
+      return /^(image|menu-image)\s*:/i.test(getListItemText(childLi));
+    });
+
+    if (!markerLi) return;
+
+    const rawText = getListItemText(markerLi);
+    const match = rawText.match(/^(image|menu-image)\s*:\s*(.+)$/i);
+
+    if (match) {
+      const [, type, rawValue] = match;
+      const cleanValue = rawValue.trim();
+      const resolvedUrl = type.toLowerCase() === 'menu-image'
+        ? MEGA_MENU_IMAGE_MAP[cleanValue.toLowerCase()]
+        : cleanValue;
+
+      if (resolvedUrl) {
+        subUl.style.setProperty('--mega-menu-image', `url("${resolvedUrl}")`);
+      }
+    }
+
+    // Remove the helper marker from the rendered list
+    markerLi.remove();
+  });
+}
+
+async function resolveNavFragment(locale) {
+  const navMeta = getMetadata('nav');
+
+  if (navMeta) {
+    return loadFragment(new URL(navMeta, window.location).pathname);
+  }
+
+  if (locale === 'fr') {
+    return loadFragment('/fr/nav');
+  }
+
+  // Try /en/nav first, then fallback to root /nav if present
+  const enNav = await loadFragment('/en/nav');
+  if (enNav) return enNav;
+  return loadFragment('/nav');
+}
+
 function closeOnEscape(e) {
   if (e.code === 'Escape') {
     const nav = document.getElementById('nav');
+    if (!nav) return;
     const navSections = nav.querySelector('.nav-sections');
     if (!navSections) return;
     const navSectionExpanded = navSections.querySelector('[aria-expanded="true"]');
@@ -17,7 +159,7 @@ function closeOnEscape(e) {
     } else if (!isDesktop.matches) {
       // eslint-disable-next-line no-use-before-define
       toggleMenu(nav, navSections);
-      nav.querySelector('button').focus();
+      nav.querySelector('button')?.focus();
     }
   }
 }
@@ -40,7 +182,7 @@ function closeOnFocusLost(e) {
 
 function openOnKeydown(e) {
   const focused = document.activeElement;
-  const isNavDrop = focused.className === 'nav-drop';
+  const isNavDrop = focused?.className === 'nav-drop';
   if (isNavDrop && (e.code === 'Enter' || e.code === 'Space')) {
     const dropExpanded = focused.getAttribute('aria-expanded') === 'true';
     // eslint-disable-next-line no-use-before-define
@@ -50,7 +192,7 @@ function openOnKeydown(e) {
 }
 
 function focusNavSection() {
-  document.activeElement.addEventListener('keydown', openOnKeydown);
+  document.activeElement?.addEventListener('keydown', openOnKeydown);
 }
 
 /**
@@ -77,7 +219,10 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
   document.body.style.overflowY = (expanded || isDesktop.matches) ? '' : 'hidden';
   nav.setAttribute('aria-expanded', expanded ? 'false' : 'true');
   toggleAllNavSections(navSections, expanded || isDesktop.matches ? 'false' : 'true');
-  button.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
+  if (button) {
+    button.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
+  }
+
   // enable nav dropdown keyboard accessibility
   if (navSections) {
     const navDrops = navSections.querySelectorAll('.nav-drop');
@@ -98,9 +243,7 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
 
   // enable menu collapse on escape keypress
   if (!expanded || isDesktop.matches) {
-    // collapse menu on escape press
     window.addEventListener('keydown', closeOnEscape);
-    // collapse menu on focus lost
     nav.addEventListener('focusout', closeOnFocusLost);
   } else {
     window.removeEventListener('keydown', closeOnEscape);
@@ -113,16 +256,16 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
  * @param {Element} block The header block element
  */
 export default async function decorate(block) {
-  // load nav as fragment
-  const navMeta = getMetadata('nav');
-  const navPath = navMeta ? new URL(navMeta, window.location).pathname : '/nav';
-  const fragment = await loadFragment(navPath);
+  const currentLocale = getCurrentLocale();
+  const fragment = await resolveNavFragment(currentLocale);
 
-  // decorate nav DOM
   block.textContent = '';
   const nav = document.createElement('nav');
   nav.id = 'nav';
-  while (fragment.firstElementChild) nav.append(fragment.firstElementChild);
+
+  if (fragment) {
+    while (fragment.firstElementChild) nav.append(fragment.firstElementChild);
+  }
 
   const classes = ['brand', 'sections', 'tools'];
   classes.forEach((c, i) => {
@@ -130,15 +273,26 @@ export default async function decorate(block) {
     if (section) section.classList.add(`nav-${c}`);
   });
 
+  let navTools = nav.querySelector('.nav-tools');
+  if (!navTools) {
+    navTools = document.createElement('div');
+    navTools.className = 'nav-tools';
+    nav.append(navTools);
+  }
+  navTools.append(createLanguageDropdown());
+
   const navBrand = nav.querySelector('.nav-brand');
-  const brandLink = navBrand.querySelector('.button');
+  const brandLink = navBrand?.querySelector('.button');
   if (brandLink) {
     brandLink.className = '';
-    brandLink.closest('.button-container').className = '';
+    const buttonContainer = brandLink.closest('.button-container');
+    if (buttonContainer) buttonContainer.className = '';
   }
 
   const navSections = nav.querySelector('.nav-sections');
   if (navSections) {
+    hydrateMegaMenu(navSections);
+
     navSections.querySelectorAll(':scope .default-content-wrapper > ul > li').forEach((navSection) => {
       if (navSection.querySelector('ul')) navSection.classList.add('nav-drop');
       navSection.addEventListener('click', () => {
@@ -160,6 +314,7 @@ export default async function decorate(block) {
   hamburger.addEventListener('click', () => toggleMenu(nav, navSections));
   nav.prepend(hamburger);
   nav.setAttribute('aria-expanded', 'false');
+
   // prevent mobile nav behavior on window resize
   toggleMenu(nav, navSections, isDesktop.matches);
   isDesktop.addEventListener('change', () => toggleMenu(nav, navSections, isDesktop.matches));

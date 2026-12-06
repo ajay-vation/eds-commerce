@@ -54,16 +54,16 @@ function createTeaserElement(row) {
 }
 
 export default function decorate(block) {
-  const ul = document.createElement('ul');
-  ul.className = 'feature-list__items';
+  const items = document.createElement('div');
+  items.className = 'feature-list__items';
 
   [...block.children].forEach((row) => {
-    const li = document.createElement('li');
-    li.className = 'feature-list__item';
-    li.append(createTeaserElement(row));
-    ul.append(li);
+    const item = document.createElement('div');
+    item.className = 'feature-list__item';
+    item.append(createTeaserElement(row));
+    items.append(item);
   });
 
   block.textContent = '';
-  block.append(ul);
+  block.append(items);
 }

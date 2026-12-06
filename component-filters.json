@@ -30,7 +30,8 @@
   {
     "id": "carousel-filter",
     "components": [
-      "carousel-item"
+      "carousel-item",
+      "button"
     ]
   },
   {

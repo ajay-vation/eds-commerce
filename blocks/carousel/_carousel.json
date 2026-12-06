@@ -65,21 +65,15 @@
           "valueType": "string"
         },
         {
-          "component": "text",
+          "component": "richtext",
           "name": "title",
           "label": "Slide Title",
           "valueType": "string"
         },
         {
-          "component": "text",
+          "component": "richtext",
           "name": "description",
           "label": "Slide Description",
-          "valueType": "string"
-        },
-        {
-          "component": "text",
-          "name": "link",
-          "label": "Button Link URL",
           "valueType": "string"
         }
       ]
@@ -89,7 +83,8 @@
     {
       "id": "carousel-filter",
       "components": [
-        "carousel-item"
+        "carousel-item",
+        "button"
       ]
     }
   ]

@@ -30,6 +30,15 @@ export function moveAttributes(from, to, attributes) {
   });
 }
 
+function redirectRootToEnglish() {
+  const { pathname, search, hash } = window.location;
+  if (pathname === '/' || pathname === '' || pathname.toLowerCase() === '/en') {
+    window.location.replace(`/en/${search}${hash}`);
+    return true;
+  }
+  return false;
+}
+
 /**
  * Move instrumentation attributes from a given element to another given element.
  * @param {Element} from the element to copy attributes from
@@ -177,6 +186,7 @@ function loadDelayed() {
 }
 
 async function loadPage() {
+  if (redirectRootToEnglish()) return;
   await loadEager(document);
   await loadLazy(document);
   loadDelayed();
