@@ -173,7 +173,6 @@
         "component": "multiselect",
         "name": "style",
         "label": "Style Variant",
-        "valueType": "string",
         "options": [
           {
             "name": "Default",
@@ -197,26 +196,20 @@
         "valueType": "string"
       },
       {
-        "component": "richtext",
+        "component": "text",
         "name": "title",
         "label": "Slide Title",
         "valueType": "string"
       },
       {
-        "component": "richtext",
+        "component": "text",
         "name": "description",
         "label": "Slide Description",
         "valueType": "string"
       },
       {
         "component": "text",
-        "name": "ctaLabel",
-        "label": "Button Label",
-        "valueType": "string"
-      },
-      {
-        "component": "text",
-        "name": "ctaUrl",
+        "name": "link",
         "label": "Button Link URL",
         "valueType": "string"
       }
