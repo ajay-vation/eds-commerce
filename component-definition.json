@@ -113,92 +113,27 @@
           }
         },
         {
-          "id": "carousel",
           "title": "Carousel",
-          "category": "Layout",
+          "id": "carousel",
           "plugins": {
             "xwalk": {
               "page": {
                 "resourceType": "core/franklin/components/block/v1/block",
-                "container": true,
                 "template": {
                   "name": "Carousel",
-                  "model": "carousel",
-                  "filter": "carousel-filter",
-                  "structure": {
-                    "element": "div",
-                    "classes": [
-                      "carousel"
-                    ],
-                    "children": [
-                      {
-                        "element": "h2",
-                        "classes": [
-                          "carousel-main-title"
-                        ],
-                        "binding": "title"
-                      },
-                      {
-                        "element": "div",
-                        "classes": [
-                          "carousel-items"
-                        ],
-                        "repeat": "carousel-item",
-                        "children": [
-                          {
-                            "element": "div",
-                            "classes": [
-                              "carousel-slide"
-                            ],
-                            "children": [
-                              {
-                                "element": "img",
-                                "binding": "image"
-                              },
-                              {
-                                "element": "h3",
-                                "binding": "title"
-                              },
-                              {
-                                "element": "p",
-                                "binding": "description"
-                              },
-                              {
-                                "element": "a",
-                                "classes": [
-                                  "button"
-                                ],
-                                "binding": "link",
-                                "textContent": "ctaText"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  "initial": []
-                }
-              },
-              "pagebuilder": {
-                "icon": "images",
-                "template": {
-                  "name": "Carousel",
-                  "model": "carousel",
-                  "initial": []
+                  "filter": "carousel"
                 }
               }
             }
           }
         },
         {
-          "id": "carousel-item",
           "title": "Carousel Item",
-          "category": "Layout",
+          "id": "carousel-item",
           "plugins": {
             "xwalk": {
               "page": {
-                "resourceType": "core/franklin/components/block/v1/block",
+                "resourceType": "core/franklin/components/block/v1/block/item",
                 "template": {
                   "name": "Carousel Item",
                   "model": "carousel-item"

@@ -1,73 +1,27 @@
 {
   "definitions": [
     {
-      "id": "carousel",
       "title": "Carousel",
-      "category": "Layout",
+      "id": "carousel",
       "plugins": {
         "xwalk": {
           "page": {
             "resourceType": "core/franklin/components/block/v1/block",
-            "container": true,
             "template": {
               "name": "Carousel",
-              "model": "carousel",
-              "filter": "carousel-filter",
-              "structure": {
-                "element": "div",
-                "classes": ["carousel"],
-                "children": [
-                  {
-                    "element": "h2",
-                    "classes": ["carousel-main-title"],
-                    "binding": "title"
-                  },
-                  {
-                    "element": "div",
-                    "classes": ["carousel-items"],
-                    "repeat": "carousel-item",
-                    "children": [
-                      {
-                        "element": "div",
-                        "classes": ["carousel-slide"],
-                        "children": [
-                          { "element": "img", "binding": "image" },
-                          { "element": "h3", "binding": "title" },
-                          { "element": "p", "binding": "description" },
-                          {
-                            "element": "a",
-                            "classes": ["button"],
-                            "binding": "link",
-                            "textContent": "ctaText"
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              "initial": []
-            }
-          },
-          "pagebuilder": {
-            "icon": "images",
-            "template": {
-              "name": "Carousel",
-              "model": "carousel",
-              "initial": []
+              "filter": "carousel"
             }
           }
         }
       }
     },
     {
-      "id": "carousel-item",
       "title": "Carousel Item",
-      "category": "Layout",
+      "id": "carousel-item",
       "plugins": {
         "xwalk": {
           "page": {
-            "resourceType": "core/franklin/components/block/v1/block",
+            "resourceType": "core/franklin/components/block/v1/block/item",
             "template": {
               "name": "Carousel Item",
               "model": "carousel-item"
@@ -79,55 +33,40 @@
   ],
   "models": [
     {
-      "id": "carousel",
-      "fields": [
-        {
-          "component": "text",
-          "name": "title",
-          "label": "Carousel Main Title",
-          "valueType": "string"
-        },
-        {
-          "component": "multiselect",
-          "name": "style",
-          "label": "Style Variant",
-          "options": [
-            { "name": "Default", "value": "default" },
-            { "name": "Minimal", "value": "minimal" }
-          ]
-        }
-      ]
-    },
-    {
       "id": "carousel-item",
       "fields": [
         {
-          "component": "text",
-          "name": "title",
-          "label": "Slide Title",
-          "valueType": "string"
-        },
-        {
-          "component": "text",
-          "name": "description",
-          "label": "Slide Description",
-          "valueType": "string"
-        },
-        {
           "component": "reference",
+          "valueType": "string",
           "name": "image",
-          "label": "Slide Image",
+          "label": "Image",
+          "multi": false
+        },
+        {
+          "component": "richtext",
+          "name": "title",
+          "value": "",
+          "label": "Title",
+          "valueType": "string"
+        },
+        {
+          "component": "richtext",
+          "name": "description",
+          "value": "",
+          "label": "Description",
           "valueType": "string"
         },
         {
           "component": "text",
           "name": "ctaText",
+          "value": "",
           "label": "Button Text",
           "valueType": "string"
         },
         {
-          "component": "text",
-          "name": "link",
+          "component": "aem-content",
+          "name": "ctaLink",
+          "value": "",
           "label": "Button Link URL",
           "valueType": "string"
         }
@@ -136,7 +75,7 @@
   ],
   "filters": [
     {
-      "id": "carousel-filter",
+      "id": "carousel",
       "components": ["carousel-item"]
     }
   ]
