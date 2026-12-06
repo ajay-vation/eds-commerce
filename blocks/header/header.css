@@ -137,9 +137,228 @@ header nav[aria-expanded="true"] .nav-hamburger-icon::after {
 }
 
 @media (width >= 900px) {
-  header nav .nav-hamburger {
+  header nav .nav-sections {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    visibility: visible;
+    white-space: nowrap;
+  }
+
+  header nav[aria-expanded="true"] .nav-sections {
+    align-self: stretch;
+  }
+
+  header nav .nav-sections .default-content-wrapper {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    justify-content: center;
+  }
+
+  header nav .nav-sections .nav-drop {
+    position: relative;
+    padding-right: 16px;
+  }
+
+  header nav .nav-sections .nav-drop::after {
+    content: "";
+    display: inline-block;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-65%) rotate(135deg);
+    width: 6px;
+    height: 6px;
+    border-style: solid;
+    border-color: currentcolor;
+    border-radius: 0 1px 0 0;
+    border-width: 2px 2px 0 0;
+    transition: transform 0.2s ease;
+  }
+
+  header nav .nav-sections .nav-drop:hover::after,
+  header nav .nav-sections .nav-drop[aria-expanded="true"]::after {
+    top: 50%;
+    bottom: unset;
+    transform: translateY(-25%) rotate(315deg);
+  }
+
+  /* 1. Top-level bar & shallow items */
+  header nav .nav-sections .default-content-wrapper > ul {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    gap: 32px;
+    margin: 0;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li {
+    flex: 0 1 auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    box-shadow: inset 0 0 0 0 #6d28d9;
+    transition: box-shadow 0.2s ease, color 0.15s ease;
+  }
+
+  /* Invisible hover bridge so cursor doesn't lose hover between trigger and panel */
+  header nav .nav-sections .default-content-wrapper > ul > li.nav-drop::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 18px;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > p,
+  header nav .nav-sections .default-content-wrapper > ul > li > a {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    margin: 0;
+  }
+
+  /* 2. First-level dropdown list, items, and sub-children headings */
+  header nav .nav-sections .default-content-wrapper > ul > li > ul {
     display: none;
-    visibility: hidden;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li {
+    padding: 0;
+    border-bottom: 1px solid rgb(0 0 0 / 7%);
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > a,
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 4px;
+    color: #1c1c1c;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.4;
+    transition: color 0.15s ease;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li:has(> ul) {
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    border-bottom: none;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li:has(> ul) > a,
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li:has(> ul) > p {
+    margin: 0;
+    padding: 8px 4px;
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+
+  /* 3. Nested sub-list and sub-items */
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > ul {
+    display: block;
+    margin-top: 4px;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > ul > li {
+    padding: 0;
+    border-bottom: 1px solid rgb(0 0 0 / 7%);
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > ul > li > a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 4px;
+    color: #1c1c1c;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.4;
+    transition: color 0.15s ease;
+  }
+
+  /* 4. Interactive states (:hover, :focus-within, [aria-expanded="true"], link arrows) */
+  header nav .nav-sections .default-content-wrapper > ul > li:hover,
+  header nav .nav-sections .default-content-wrapper > ul > li:focus-within {
+    box-shadow: inset 0 -3px 0 0 #6d28d9;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li:hover > ul,
+  header nav .nav-sections .default-content-wrapper > ul > li:focus-within > ul,
+  header nav .nav-sections .default-content-wrapper > ul > li[aria-expanded="true"] > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 48px;
+    position: fixed;
+    left: 50%;
+    top: var(--nav-height, 72px);
+    transform: translateX(-50%);
+    width: min(848px, calc(100vw - 48px));
+    padding: 36px 40px 36px 310px;
+    margin: 0;
+    background-color: var(--light-color, #fff);
+    white-space: normal;
+    z-index: 10;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li:hover > ul::before,
+  header nav .nav-sections .default-content-wrapper > ul > li:focus-within > ul::before,
+  header nav .nav-sections .default-content-wrapper > ul > li[aria-expanded="true"] > ul::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 270px;
+    background:
+      linear-gradient(155deg, rgb(32 22 92 / 72%), rgb(168 38 148 / 55%)),
+      var(--mega-menu-image, none) center / cover no-repeat;
+    background-color: #1f164d;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li:hover > ul::after,
+  header nav .nav-sections .default-content-wrapper > ul > li:focus-within > ul::after,
+  header nav .nav-sections .default-content-wrapper > ul > li[aria-expanded="true"] > ul::after {
+    content: attr(data-menu-title) " \203A";
+    grid-column: 1 / -1;
+    order: -1;
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.25;
+    margin-bottom: 18px;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul a::after {
+    content: "\203A";
+    font-size: 1.6em;
+    line-height: 1;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul a:hover::after,
+  header nav .nav-sections .default-content-wrapper > ul > li > ul a:focus-visible::after {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > a:hover,
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > a:focus-visible,
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > ul > li > a:hover,
+  header nav .nav-sections .default-content-wrapper > ul > li > ul > li > ul > li > a:focus-visible {
+    color: #6d28d9;
   }
 }
 
