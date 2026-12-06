@@ -119,7 +119,6 @@
             "xwalk": {
               "page": {
                 "resourceType": "core/franklin/components/block/v1/block",
-                "container": true,
                 "template": {
                   "name": "Carousel",
                   "filter": "carousel"
@@ -134,7 +133,7 @@
           "plugins": {
             "xwalk": {
               "page": {
-                "resourceType": "core/franklin/components/block/v1/block/item",
+                "resourceType": "core/franklin/components/block/v1/block",
                 "template": {
                   "name": "Carousel Item",
                   "model": "carousel-item"
