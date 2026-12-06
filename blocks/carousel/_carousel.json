@@ -88,6 +88,12 @@
           "valueType": "string"
         },
         {
+          "component": "reference",
+          "name": "bg",
+          "label": "Carousel Background",
+          "valueType": "string"
+        },
+        {
           "component": "multiselect",
           "name": "style",
           "label": "Style Variant",
