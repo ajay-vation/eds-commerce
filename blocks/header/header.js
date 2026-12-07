@@ -1,7 +1,7 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 
-// media query match that indicates mobile/tablet width
+// media query match that indicates mobile/tablet width.
 const isDesktop = window.matchMedia('(min-width: 900px)');
 
 const SUPPORTED_LOCALES = [
