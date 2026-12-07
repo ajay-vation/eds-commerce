@@ -38,7 +38,7 @@
 }
 
 /* Parent Title (if authored on carousel model) */
-.carousel__title {
+.carousel-title {
     position: relative;
     z-index: 2;
     max-width: 1200px;
@@ -48,14 +48,14 @@
 }
 
 /* Inner */
-.carousel__inner {
+.carousel-inner {
     position: relative;
     width: 100%;
     height: calc(100vh - 72px);
 }
 
 /* Item */
-.carousel__item {
+.carousel-item {
     position: absolute;
     inset: 0;
     opacity: 0;
@@ -66,32 +66,32 @@
         visibility 0.6s ease;
 }
 
-.carousel__item--active {
+.carousel-item-active {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
 }
 
 /* Image */
-.carousel__item-image {
+.carousel-item-image {
     position: absolute;
     inset: 0;
 }
 
-.carousel__item-image picture {
+.carousel-item-image picture {
     display: block;
     width: 100%;
     height: 100%;
 }
 
-.carousel__item-image img {
+.carousel-item-image img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
 /* Content */
-.carousel__item-content {
+.carousel-item-content {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -109,41 +109,42 @@
     box-sizing: border-box;
 }
 
-.carousel__item-title {
+.carousel-item-title {
     font-size: 78px;
     font-weight: 700 !important;
     margin: 0 0 0.5rem;
-    color: #000000;
+    color: #000;
     line-height: 1.2;
 }
-.carousel__item-content h2 {
+
+.carousel-item-content h2 {
     font-size: 56px;
     font-weight: 300 !important;
 }
-.carousel__item-title strong {
+
+.carousel-item-title strong {
     font-weight: 700 !important;
     background: linear-gradient(180deg, #ff00bf 0%, #ff0004 100%);
     background-clip: text;
-    -webkit-background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
 }
 
-.carousel__item-content #drive-ai-first-outcomes {
+.carousel-item-content #drive-ai-first-outcomes {
     font-weight: 300 !important;
     font-size: 72px;
 }
 
-.carousel__item-desc {
+.carousel-item-desc {
     font-size: 20px;
     margin: 0 0 2rem;
-    color: #000000;
+    color: #000;
     opacity: 0.92;
     max-width: 800px;
     line-height: 1.4;
 }
 
-.carousel__item-cta {
+.carousel-item-cta {
     display: inline-block;
     padding: 0.75rem 2.5rem;
     background: #000;
@@ -157,12 +158,12 @@
     font-size: 16px;
 }
 
-.carousel__item-cta:hover {
+.carousel-item-cta:hover {
     background: linear-gradient(180deg, #ff00bf 0%, #ff0004 100%);
 }
 
 /* Controls */
-.carousel__control {
+.carousel-control {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
@@ -178,7 +179,6 @@
     transition:
         background 0.2s ease,
         border-color 0.2s ease;
-    display: flex;
     align-items: center;
     justify-content: center;
     line-height: 1;
@@ -186,31 +186,30 @@
     display: none;
 }
 
-.carousel__control:hover {
+.carousel-control:hover {
     background: rgb(255 255 255 / 40%);
 }
 
-.carousel__control--left {
+.carousel-control-left {
     left: 1rem;
 }
 
-.carousel__control--right {
+.carousel-control-right {
     right: 1rem;
 }
 
 /* Dots */
-.carousel__dots {
+.carousel-dots {
     position: absolute;
     bottom: 1rem;
     left: 50%;
     transform: translateX(-50%);
-    display: flex;
     gap: 0.5rem;
     z-index: 3;
     display: none;
 }
 
-.carousel__dot {
+.carousel-dot {
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -221,45 +220,43 @@
     padding: 0;
 }
 
-.carousel__dot--active {
+.carousel-dot-active {
     background: #fff;
 }
 
 /* Mobile */
 @media (width <= 768px) {
-    .carousel__inner {
+    .carousel-inner {
         height: 400px;
     }
 
-    .carousel__item-content {
+    .carousel-item-content {
         padding: 1.25rem 3rem 2.5rem;
     }
 
-    .carousel__item-title {
+    .carousel-item-title {
         font-size: 32px;
     }
 
-    .carousel__item-desc{
-      font-size: 16px;
+    .carousel-item-desc {
+        font-size: 16px;
+        margin-bottom: 1rem;
     }
 
-    .carousel__item-content h2 {
-        font-size: 28px;
-    }
-    .carousel__item-content #drive-ai-first-outcomes {
+    .carousel-item-content h2 {
         font-size: 28px;
     }
 
-    .carousel__item-cta {
+    .carousel-item-content #drive-ai-first-outcomes {
+        font-size: 28px;
+    }
+
+    .carousel-item-cta {
         padding: 0.5rem 2rem;
         font-size: 14px;
     }
 
-    .carousel__item-desc {
-        margin-bottom: 1rem;
-    }
-
-    .carousel__control {
+    .carousel-control {
         width: 36px;
         height: 36px;
         font-size: 1.5rem;
