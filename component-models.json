@@ -170,12 +170,6 @@
         "valueType": "string"
       },
       {
-        "component": "reference",
-        "name": "bg",
-        "label": "Carousel Background",
-        "valueType": "string"
-      },
-      {
         "component": "multiselect",
         "name": "style",
         "label": "Style Variant",
@@ -202,13 +196,13 @@
         "valueType": "string"
       },
       {
-        "component": "richtext",
+        "component": "text",
         "name": "title",
         "label": "Slide Title",
         "valueType": "string"
       },
       {
-        "component": "richtext",
+        "component": "text",
         "name": "description",
         "label": "Slide Description",
         "valueType": "string"
