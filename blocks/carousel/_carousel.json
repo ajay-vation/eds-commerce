@@ -91,7 +91,8 @@
           "component": "reference",
           "name": "bg",
           "label": "Background Video",
-          "valueType": "string"
+          "valueType": "string",
+          "repeatable": false
         },
         {
           "component": "multiselect",
@@ -111,7 +112,8 @@
           "component": "reference",
           "name": "image",
           "label": "Slide Image",
-          "valueType": "string"
+          "valueType": "string",
+          "repeatable": false
         },
         {
           "component": "richtext",
