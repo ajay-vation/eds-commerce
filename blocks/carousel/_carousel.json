@@ -17,20 +17,20 @@
       }
     },
     {
-  "title": "Carousel Item",
-  "id": "carousel-item",
-  "plugins": {
-    "xwalk": {
-      "page": {
-        "resourceType": "core/franklin/components/block/v1/block/item",
-        "template": {
-          "name": "carousel-item",
-          "model": "carousel-item"
+      "title": "Carousel Item",
+      "id": "carousel-item",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "carousel-item",
+              "model": "carousel-item"
+            }
+          }
         }
       }
     }
-  }
-}
   ],
   "models": [
     {
@@ -47,13 +47,13 @@
           "multi": false
         },
         {
-          "component": "richtext",
+          "component": "text",
           "name": "title",
           "label": "Item Title"
         },
         {
-          "component": "richtext",
-          "name": "text",
+          "component": "text",
+          "name": "description",
           "label": "Item Description"
         },
         {
@@ -67,10 +67,7 @@
   "filters": [
     {
       "id": "carousel",
-      "components": [
-        "carousel-item"
-      ]
+      "components": ["carousel-item"]
     }
   ]
 }
- 

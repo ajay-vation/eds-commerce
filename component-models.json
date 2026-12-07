@@ -174,13 +174,13 @@
         "multi": false
       },
       {
-        "component": "richtext",
+        "component": "text",
         "name": "title",
         "label": "Item Title"
       },
       {
-        "component": "richtext",
-        "name": "text",
+        "component": "text",
+        "name": "description",
         "label": "Item Description"
       },
       {
