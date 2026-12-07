@@ -22,7 +22,7 @@ function ensureBackgroundVideo(block) {
 export default function decorate(block) {
   const bgVideo = ensureBackgroundVideo(block);
 
-  // 1. Locate or create the structural inner container safely
+  // 1. Locate or create the structural inner container safely.
   let carouselInner = block.querySelector('.carousel__inner');
   if (!carouselInner) {
     carouselInner = document.createElement('div');
