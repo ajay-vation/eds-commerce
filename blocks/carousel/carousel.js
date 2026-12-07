@@ -1,3 +1,7 @@
+const DEFAULT_FALLBACK_VIDEO = '/assets/updatedherovideo.mp4';
+const AUTO_SLIDE_ENABLED = true;
+const AUTO_SLIDE_INTERVAL_MS = 5000;
+
 function extractVideoSrc(row) {
   if (!row) return '';
   const anchor = row.querySelector('a[href]');
@@ -25,10 +29,19 @@ function ensureBackgroundVideo(block, videoSrc) {
     bgVideo.className = 'carousel-bg-video';
     bgVideo.autoplay = true;
     bgVideo.muted = true;
+    bgVideo.defaultMuted = true;
     bgVideo.loop = true;
     bgVideo.playsInline = true;
     bgVideo.preload = 'metadata';
+    bgVideo.setAttribute('autoplay', '');
+    bgVideo.setAttribute('muted', '');
+    bgVideo.setAttribute('loop', '');
+    bgVideo.setAttribute('playsinline', '');
     block.prepend(bgVideo);
+  } else {
+    bgVideo.muted = true;
+    bgVideo.defaultMuted = true;
+    bgVideo.setAttribute('muted', '');
   }
 
   let source = bgVideo.querySelector('source');
@@ -38,12 +51,35 @@ function ensureBackgroundVideo(block, videoSrc) {
     bgVideo.append(source);
   }
 
+  source.addEventListener('error', () => {
+    const currentSrc = source.getAttribute('src');
+    if (
+      DEFAULT_FALLBACK_VIDEO
+      && currentSrc !== DEFAULT_FALLBACK_VIDEO
+      && !currentSrc?.endsWith(DEFAULT_FALLBACK_VIDEO)
+    ) {
+      source.setAttribute('src', DEFAULT_FALLBACK_VIDEO);
+      bgVideo.load();
+      bgVideo.play().catch(() => {});
+    } else {
+      bgVideo.remove();
+    }
+  }, { once: true });
+
   if (source.getAttribute('src') !== resolvedSrc) {
     source.setAttribute('src', resolvedSrc);
     bgVideo.load();
   }
 
+  bgVideo.play().catch(() => {});
+
   return bgVideo;
+}
+
+function isSlideEmpty(slide) {
+  const hasMedia = Boolean(slide.querySelector('picture, img, video, svg'));
+  const hasText = slide.textContent.trim().length > 0;
+  return !hasMedia && !hasText;
 }
 
 export default function decorate(block) {
@@ -61,14 +97,18 @@ export default function decorate(block) {
   );
 
   let videoSrc = '';
+  let seenSlideRow = existingSlides.length > 0;
   const candidateSlideRows = [];
 
   // Separate parent carousel field rows from actual carousel-item child rows
   rawDirectChildren.forEach((row) => {
-    const isItem = row.dataset.aueModel === 'carousel-item'
+    const hasSlideModel = row.dataset.aueModel === 'carousel-item'
       || row.classList.contains('carousel__item');
+    const isMultiColumn = row.children.length > 1;
+    const hasSlideImage = Boolean(row.querySelector('picture, img'));
 
-    if (isItem) {
+    if (hasSlideModel || isMultiColumn || hasSlideImage || seenSlideRow) {
+      seenSlideRow = true;
       candidateSlideRows.push(row);
       return;
     }
@@ -93,24 +133,17 @@ export default function decorate(block) {
     }
 
     // Parent carousel title -> render as parent heading outside .carousel__inner
-    if (
-      textVal.length > 0
-      || row.querySelector('h1, h2, h3, h4, h5, h6, p, span')
-    ) {
+    if (textVal.length > 0 || row.querySelector('h1, h2, h3, h4, h5, h6, p, span')) {
       let titleEl = existingTitle;
       if (!titleEl) {
         titleEl = document.createElement('div');
-        titleEl.className = 'carousel__title';
+        titleEl.classList.add('carousel__title');
       }
       titleEl.textContent = '';
       titleEl.append(...row.childNodes);
 
-      // Preserve any UE attributes from the parent row
       [...row.attributes].forEach((attr) => {
-        if (
-          attr.name.startsWith('data-aue-')
-          || attr.name.startsWith('data-richtext-')
-        ) {
+        if (attr.name.startsWith('data-aue-') || attr.name.startsWith('data-richtext-')) {
           titleEl.setAttribute(attr.name, attr.value);
         }
       });
@@ -119,7 +152,6 @@ export default function decorate(block) {
       return;
     }
 
-    // Empty parent metadata row
     row.remove();
   });
 
@@ -139,6 +171,7 @@ export default function decorate(block) {
     carouselInner = document.createElement('div');
     carouselInner.classList.add('carousel__inner');
   }
+
   const anchorAfter = activeTitle || bgVideo;
   if (anchorAfter) {
     if (carouselInner.previousElementSibling !== anchorAfter) {
@@ -148,9 +181,17 @@ export default function decorate(block) {
     block.prepend(carouselInner);
   }
 
-  const slides = [...new Set([...existingSlides, ...candidateSlideRows])];
+  const allSlides = [...new Set([...existingSlides, ...candidateSlideRows])];
+  const nonEmptySlides = allSlides.filter((slide) => !isSlideEmpty(slide));
+  const slides = nonEmptySlides.length > 0 ? nonEmptySlides : allSlides;
 
-  // 3. Transform slide rows in-place while preserving Universal Editor attributes
+  allSlides.forEach((slide) => {
+    if (!slides.includes(slide)) {
+      slide.remove();
+    }
+  });
+
+  // Transform slide rows in-place while preserving Universal Editor attributes
   slides.forEach((slide, i) => {
     slide.classList.add('carousel__item');
     slide.classList.toggle('carousel__item--active', i === 0);
@@ -245,7 +286,7 @@ export default function decorate(block) {
     carouselInner.append(slide);
   });
 
-  // 4. Inject or reuse Navigation Controls & Dots
+  // Inject or reuse Navigation Controls & Dots
   let leftBtn = block.querySelector('.carousel__control--left');
   if (!leftBtn) {
     leftBtn = document.createElement('button');
@@ -289,14 +330,14 @@ export default function decorate(block) {
   rightBtn.hidden = !showControls;
   dots.hidden = !showControls;
 
-  // 5. Interactive State & Controls
+  // Interactive State & Controls
   let currentIndex = 0;
   const items = [...carouselInner.querySelectorAll('.carousel__item')];
   const dotBtns = [...dots.querySelectorAll('.carousel__dot')];
 
   function stopTimer() {
     if (block.dataset.carouselTimerId) {
-      clearInterval(Number(block.dataset.carouselTimerId));
+      window.clearInterval(Number(block.dataset.carouselTimerId));
       delete block.dataset.carouselTimerId;
     }
   }
@@ -313,25 +354,21 @@ export default function decorate(block) {
   }
 
   function startTimer() {
-    if (items.length <= 1) return;
     stopTimer();
-    const id = window.setInterval(() => goToSlide(currentIndex + 1), 5000);
+    if (!AUTO_SLIDE_ENABLED || items.length <= 1) return;
+    const id = window.setInterval(() => goToSlide(currentIndex + 1), AUTO_SLIDE_INTERVAL_MS);
     block.dataset.carouselTimerId = String(id);
   }
 
-  const freshLeftBtn = leftBtn.cloneNode(true);
-  const freshRightBtn = rightBtn.cloneNode(true);
-  leftBtn.replaceWith(freshLeftBtn);
-  rightBtn.replaceWith(freshRightBtn);
-
-  freshLeftBtn.addEventListener('click', () => {
+  leftBtn.onclick = () => {
     goToSlide(currentIndex - 1);
     startTimer();
-  });
-  freshRightBtn.addEventListener('click', () => {
+  };
+
+  rightBtn.onclick = () => {
     goToSlide(currentIndex + 1);
     startTimer();
-  });
+  };
 
   dotBtns.forEach((dot, i) => {
     dot.addEventListener('click', () => {
@@ -346,6 +383,8 @@ export default function decorate(block) {
   if (!block.dataset.carouselEventsBound) {
     block.addEventListener('mouseenter', stopTimer);
     block.addEventListener('mouseleave', startTimer);
+    block.addEventListener('focusin', stopTimer);
+    block.addEventListener('focusout', startTimer);
 
     block.setAttribute('tabindex', '0');
     block.addEventListener('keydown', (e) => {

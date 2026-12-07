@@ -147,15 +147,50 @@
       {
         "component": "reference",
         "valueType": "string",
+        "name": "bg",
+        "label": "Background",
+        "multi": false
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
         "name": "image",
         "label": "Image",
         "multi": false
       },
       {
-        "component": "richtext",
-        "name": "text",
+        "component": "text",
+        "name": "category",
         "value": "",
-        "label": "Text",
+        "label": "Category",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "title",
+        "value": "",
+        "label": "Title",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "description",
+        "value": "",
+        "label": "Description",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "ctaText",
+        "value": "",
+        "label": "Call to Action Text",
+        "valueType": "string"
+      },
+      {
+        "component": "contentlink",
+        "name": "ctaLink",
+        "value": "",
+        "label": "Call to Action Link",
         "valueType": "string"
       }
     ]
