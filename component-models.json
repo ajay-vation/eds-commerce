@@ -170,6 +170,12 @@
         "valueType": "string"
       },
       {
+        "component": "reference",
+        "name": "bg",
+        "label": "Background Video",
+        "valueType": "string"
+      },
+      {
         "component": "multiselect",
         "name": "style",
         "label": "Style Variant",
