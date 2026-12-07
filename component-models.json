@@ -192,6 +192,27 @@
         "value": "",
         "label": "Call to Action Link",
         "valueType": "string"
+      },
+      {
+        "component": "select",
+        "name": "variant",
+        "value": "default",
+        "label": "Variant",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Default",
+            "value": "default"
+          },
+          {
+            "name": "Background",
+            "value": "background"
+          },
+          {
+            "name": "Hover",
+            "value": "something-else"
+          }
+        ]
       }
     ]
   },
