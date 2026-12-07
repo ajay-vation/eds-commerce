@@ -1,53 +1,140 @@
-function ensureBackgroundVideo(block) {
+function extractVideoSrc(row) {
+  if (!row) return '';
+  const anchor = row.querySelector('a[href]');
+  if (anchor?.getAttribute('href')) return anchor.getAttribute('href').trim();
+
+  const videoEl = row.querySelector('video[src], video source[src]');
+  const srcAttr = videoEl?.getAttribute('src');
+  if (srcAttr) return srcAttr.trim();
+
+  const text = row.textContent.trim();
+  return text.startsWith('/') || text.startsWith('http') ? text : '';
+}
+
+function ensureBackgroundVideo(block, videoSrc) {
+  const resolvedSrc = videoSrc || '/assets/updatedherovideo.mp4';
   let bgVideo = block.querySelector('.carousel-bg-video');
-  if (bgVideo) return bgVideo;
 
-  bgVideo = document.createElement('video');
-  bgVideo.className = 'carousel-bg-video';
-  bgVideo.autoplay = true;
-  bgVideo.muted = true;
-  bgVideo.loop = true;
-  bgVideo.playsInline = true;
-  bgVideo.preload = 'metadata';
+  if (!bgVideo) {
+    bgVideo = document.createElement('video');
+    bgVideo.className = 'carousel-bg-video';
+    bgVideo.autoplay = true;
+    bgVideo.muted = true;
+    bgVideo.loop = true;
+    bgVideo.playsInline = true;
+    bgVideo.preload = 'metadata';
 
-  const source = document.createElement('source');
-  source.src = '/assets/updatedherovideo.mp4';
+    const source = document.createElement('source');
+    source.type = 'video/mp4';
+    bgVideo.append(source);
+    block.prepend(bgVideo);
+  }
+
+  const source = bgVideo.querySelector('source') || document.createElement('source');
+  source.src = resolvedSrc;
   source.type = 'video/mp4';
+  if (!source.parentElement) bgVideo.prepend(source);
 
-  bgVideo.append(source);
-  block.prepend(bgVideo);
   return bgVideo;
 }
 
 export default function decorate(block) {
-  const bgVideo = ensureBackgroundVideo(block);
+  const existingSlides = [
+    ...block.querySelectorAll('.carousel__inner .carousel__item'),
+  ];
+  const existingTitle = block.querySelector(':scope > .carousel__title');
 
-  // 1. Locate or create the structural inner container safely.
+  const rawDirectChildren = [...block.children].filter(
+    (child) => !child.classList.contains('carousel-bg-video')
+      && !child.classList.contains('carousel__inner')
+      && !child.classList.contains('carousel__control')
+      && !child.classList.contains('carousel__dots')
+      && !child.classList.contains('carousel__title'),
+  );
+
+  let videoSrc = '';
+  const candidateSlideRows = [];
+
+  // Separate parent carousel field rows from actual carousel-item child rows
+  rawDirectChildren.forEach((row) => {
+    const isItem = row.dataset.aueModel === 'carousel-item'
+      || row.classList.contains('carousel__item');
+
+    if (isItem) {
+      candidateSlideRows.push(row);
+      return;
+    }
+
+    const textVal = row.textContent.trim();
+    const lowerVal = textVal.toLowerCase();
+
+    // Style variant -> apply to parent carousel block
+    if (lowerVal === 'default' || lowerVal === 'minimal') {
+      block.classList.remove('carousel--default', 'carousel--minimal');
+      block.classList.add(`carousel--${lowerVal}`);
+      row.remove();
+      return;
+    }
+
+    // Background video reference -> use for parent video
+    const foundVideo = extractVideoSrc(row);
+    if (foundVideo) {
+      videoSrc = foundVideo;
+      row.remove();
+      return;
+    }
+
+    // Parent carousel title -> render as parent heading outside .carousel__inner
+    if (
+      textVal.length > 0
+      || row.querySelector('h1, h2, h3, h4, h5, h6, p, span')
+    ) {
+      let titleEl = existingTitle;
+      if (!titleEl) {
+        titleEl = document.createElement('div');
+        titleEl.className = 'carousel__title';
+      }
+      titleEl.textContent = '';
+      titleEl.append(...row.childNodes);
+
+      // Preserve any UE attributes from the parent row
+      [...row.attributes].forEach((attr) => {
+        if (
+          attr.name.startsWith('data-aue-')
+          || attr.name.startsWith('data-richtext-')
+        ) {
+          titleEl.setAttribute(attr.name, attr.value);
+        }
+      });
+
+      row.remove();
+      return;
+    }
+
+    // Empty parent metadata row
+    row.remove();
+  });
+
+  const bgVideo = ensureBackgroundVideo(block, videoSrc);
+
+  const activeTitle = block.querySelector(':scope > .carousel__title') || existingTitle;
+  if (activeTitle && activeTitle.parentElement !== block) {
+    bgVideo.after(activeTitle);
+  } else if (activeTitle) {
+    bgVideo.after(activeTitle);
+  }
+
   let carouselInner = block.querySelector('.carousel__inner');
   if (!carouselInner) {
     carouselInner = document.createElement('div');
     carouselInner.classList.add('carousel__inner');
-    bgVideo.after(carouselInner);
+  }
+  const anchorAfter = activeTitle || bgVideo;
+  if (carouselInner.previousElementSibling !== anchorAfter) {
+    anchorAfter.after(carouselInner);
   }
 
-  // 2. Every remaining direct child row is a slide (the carousel model has no
-  // parent fields, so there are no "meta" rows). Never remove rows here:
-  // a newly added, still-empty item must stay in the DOM so the Universal
-  // Editor can track it and update the Content Tree.
-  const existingSlides = [...carouselInner.querySelectorAll('.carousel__item')];
-  const newRows = [...block.children].filter(
-    (child) => child !== bgVideo
-      && child !== carouselInner
-      && !child.classList.contains('carousel__control')
-      && !child.classList.contains('carousel__dots'),
-  );
-
-  const slides = [...existingSlides, ...newRows];
-
-  const descClasses = [
-    'carousel__item-title',
-    'carousel__item-desc',
-  ];
+  const slides = [...new Set([...existingSlides, ...candidateSlideRows])];
 
   // 3. Transform slide rows in-place while preserving Universal Editor attributes
   slides.forEach((slide, i) => {
@@ -95,14 +182,16 @@ export default function decorate(block) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'carousel__item-cta';
-          btn.textContent = (existingLink ? existingLink.textContent : p.textContent).trim();
+          btn.textContent = (
+            existingLink ? existingLink.textContent : p.textContent
+          ).trim();
           if (existingLink?.href) {
             btn.dataset.href = existingLink.href;
           }
           p.remove();
           contentContainer.append(btn);
         } else {
-          p.classList.add(descClasses[idx % descClasses.length]);
+          p.classList.add('carousel__item-desc');
           contentContainer.append(p);
         }
       });
@@ -113,16 +202,21 @@ export default function decorate(block) {
         contentContainer.remove();
       }
 
-      // Clean up or hide leftover empty non-media column cells after moving content
       [...slide.children].forEach((child) => {
-        if (child === contentContainer || child.classList.contains('carousel__item-image')) {
+        if (
+          child === contentContainer
+          || child.classList.contains('carousel__item-image')
+        ) {
           return;
         }
         const hasRemainingContent = child.textContent.trim().length > 0
-          || child.querySelector('picture, img, video, h1, h2, h3, h4, h5, h6, a, button, p');
+          || child.querySelector(
+            'picture, img, video, h1, h2, h3, h4, h5, h6, a, button, p',
+          );
         if (!hasRemainingContent) {
           const hasEditorAttr = [...child.attributes].some(
-            (attr) => attr.name.startsWith('data-aue-') || attr.name.startsWith('data-richtext-'),
+            (attr) => attr.name.startsWith('data-aue-')
+              || attr.name.startsWith('data-richtext-'),
           );
           if (!hasEditorAttr) {
             child.remove();
@@ -186,6 +280,13 @@ export default function decorate(block) {
   const items = [...carouselInner.querySelectorAll('.carousel__item')];
   const dotBtns = [...dots.querySelectorAll('.carousel__dot')];
 
+  function stopTimer() {
+    if (block.dataset.carouselTimerId) {
+      clearInterval(Number(block.dataset.carouselTimerId));
+      delete block.dataset.carouselTimerId;
+    }
+  }
+
   function goToSlide(index) {
     if (items.length === 0) return;
     items[currentIndex]?.classList.remove('carousel__item--active');
@@ -197,39 +298,35 @@ export default function decorate(block) {
     dotBtns[currentIndex]?.classList.add('carousel__dot--active');
   }
 
+  function startTimer() {
+    if (items.length <= 1) return;
+    stopTimer();
+    const id = window.setInterval(() => goToSlide(currentIndex + 1), 5000);
+    block.dataset.carouselTimerId = String(id);
+  }
+
   const freshLeftBtn = leftBtn.cloneNode(true);
   const freshRightBtn = rightBtn.cloneNode(true);
   leftBtn.replaceWith(freshLeftBtn);
   rightBtn.replaceWith(freshRightBtn);
 
-  freshLeftBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
-  freshRightBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
-
-  dotBtns.forEach((dot, i) => {
-    dot.addEventListener('click', () => goToSlide(i));
+  freshLeftBtn.addEventListener('click', () => {
+    goToSlide(currentIndex - 1);
+    startTimer();
+  });
+  freshRightBtn.addEventListener('click', () => {
+    goToSlide(currentIndex + 1);
+    startTimer();
   });
 
-  if (block.dataset.carouselTimerId) {
-    clearInterval(Number(block.dataset.carouselTimerId));
-    delete block.dataset.carouselTimerId;
-  }
+  dotBtns.forEach((dot, i) => {
+    dot.addEventListener('click', () => {
+      goToSlide(i);
+      startTimer();
+    });
+  });
 
-  function startTimer() {
-    if (items.length <= 1) return;
-    if (block.dataset.carouselTimerId) {
-      clearInterval(Number(block.dataset.carouselTimerId));
-    }
-    const id = window.setInterval(() => goToSlide(currentIndex + 1), 5000);
-    block.dataset.carouselTimerId = String(id);
-  }
-
-  function stopTimer() {
-    if (block.dataset.carouselTimerId) {
-      clearInterval(Number(block.dataset.carouselTimerId));
-      delete block.dataset.carouselTimerId;
-    }
-  }
-
+  stopTimer();
   startTimer();
 
   if (!block.dataset.carouselEventsBound) {
@@ -238,8 +335,14 @@ export default function decorate(block) {
 
     block.setAttribute('tabindex', '0');
     block.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
-      if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+      if (e.key === 'ArrowLeft') {
+        goToSlide(currentIndex - 1);
+        startTimer();
+      }
+      if (e.key === 'ArrowRight') {
+        goToSlide(currentIndex + 1);
+        startTimer();
+      }
     });
 
     block.dataset.carouselEventsBound = 'true';
