@@ -1,59 +1,42 @@
 {
   "definitions": [
     {
-      "id": "carousel",
       "title": "Carousel",
-      "category": "Layout",
+      "id": "carousel",
       "plugins": {
         "xwalk": {
           "page": {
             "resourceType": "core/franklin/components/block/v1/block",
             "template": {
-              "name": "Carousel",
+              "name": "carousel",
               "model": "carousel",
-              "filter": "carousel-filter"
+              "filter": "carousel"
             }
           }
         }
       }
     },
     {
-      "id": "carousel-item",
-      "title": "Carousel Item",
-      "category": "Layout",
-      "plugins": {
-        "xwalk": {
-          "page": {
-            "resourceType": "core/franklin/components/block/v1/block/item",
-            "template": {
-              "name": "Carousel Item",
-              "model": "carousel-item"
-            }
-          }
+  "title": "Carousel Item",
+  "id": "carousel-item",
+  "plugins": {
+    "xwalk": {
+      "page": {
+        "resourceType": "core/franklin/components/block/v1/block",
+        "template": {
+          "name": "carousel-item",
+          "model": "carousel-item"
         }
       }
     }
+  }
+}
   ],
   "models": [
     {
       "id": "carousel",
-      "fields": [
-        {
-          "component": "text",
-          "name": "title",
-          "label": "Carousel Main Title",
-          "valueType": "string"
-        },
-        {
-          "component": "multiselect",
-          "name": "style",
-          "label": "Style Variant",
-          "options": [
-            { "name": "Default", "value": "default" },
-            { "name": "Minimal", "value": "minimal" }
-          ]
-        }
-      ]
+      "fields": [],
+      "container": true
     },
     {
       "id": "carousel-item",
@@ -62,35 +45,43 @@
           "component": "reference",
           "name": "image",
           "label": "Slide Image",
-          "valueType": "string"
+          "multi": false
+        },
+        {
+          "component": "text",
+          "name": "imageAlt",
+          "label": "Image Alt Text"
         },
         {
           "component": "text",
           "name": "title",
-          "label": "Slide Title",
-          "valueType": "string"
+          "label": "Item Title"
         },
         {
-          "component": "text",
-          "name": "description",
-          "label": "Slide Description",
-          "valueType": "string"
+          "component": "richtext",
+          "name": "text",
+          "label": "Item Description"
         },
         {
-          "component": "text",
+          "component": "aem-content",
           "name": "link",
-          "label": "Button Link URL",
-          "valueType": "string"
+          "label": "Button Link"
+        },
+        {
+          "component": "text",
+          "name": "linkText",
+          "label": "Button Text"
         }
       ]
     }
   ],
   "filters": [
     {
-      "id": "carousel-filter",
+      "id": "carousel",
       "components": [
         "carousel-item"
       ]
     }
   ]
 }
+ 
