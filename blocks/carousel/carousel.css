@@ -38,7 +38,7 @@
 }
 
 /* Parent Title (if authored on carousel model) */
-.carousel-title {
+.carousel__title {
     position: relative;
     z-index: 2;
     max-width: 1200px;
@@ -48,14 +48,14 @@
 }
 
 /* Inner */
-.carousel-inner {
+.carousel__inner {
     position: relative;
     width: 100%;
     height: calc(100vh - 72px);
 }
 
 /* Item */
-.carousel-item {
+.carousel__item {
     position: absolute;
     inset: 0;
     opacity: 0;
@@ -66,32 +66,32 @@
         visibility 0.6s ease;
 }
 
-.carousel-item-active {
+.carousel__item--active {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
 }
 
 /* Image */
-.carousel-item-image {
+.carousel__item-image {
     position: absolute;
     inset: 0;
 }
 
-.carousel-item-image picture {
+.carousel__item-image picture {
     display: block;
     width: 100%;
     height: 100%;
 }
 
-.carousel-item-image img {
+.carousel__item-image img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
 /* Content */
-.carousel-item-content {
+.carousel__item-content {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -109,7 +109,7 @@
     box-sizing: border-box;
 }
 
-.carousel-item-title {
+.carousel__item-title {
     font-size: 78px;
     font-weight: 700 !important;
     margin: 0 0 0.5rem;
@@ -117,25 +117,26 @@
     line-height: 1.2;
 }
 
-.carousel-item-content h2 {
+.carousel__item-content h2 {
     font-size: 56px;
     font-weight: 300 !important;
 }
 
-.carousel-item-title strong {
+.carousel__item-title strong {
     font-weight: 700 !important;
     background: linear-gradient(180deg, #ff00bf 0%, #ff0004 100%);
+    background-clip: text;
     background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
 }
 
-.carousel-item-content #drive-ai-first-outcomes {
+.carousel__item-content #drive-ai-first-outcomes {
     font-weight: 300 !important;
     font-size: 72px;
 }
 
-.carousel-item-desc {
+.carousel__item-desc {
     font-size: 20px;
     margin: 0 0 2rem;
     color: #000;
@@ -144,7 +145,7 @@
     line-height: 1.4;
 }
 
-.carousel-item-cta {
+.carousel__item-cta {
     display: inline-block;
     padding: 0.75rem 2.5rem;
     background: #000;
@@ -158,12 +159,12 @@
     font-size: 16px;
 }
 
-.carousel-item-cta:hover {
+.carousel__item-cta:hover {
     background: linear-gradient(180deg, #ff00bf 0%, #ff0004 100%);
 }
 
 /* Controls */
-.carousel-control {
+.carousel__control {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
@@ -186,20 +187,20 @@
     display: none;
 }
 
-.carousel-control:hover {
+.carousel__control:hover {
     background: rgb(255 255 255 / 40%);
 }
 
-.carousel-control-left {
+.carousel__control--left {
     left: 1rem;
 }
 
-.carousel-control-right {
+.carousel__control--right {
     right: 1rem;
 }
 
 /* Dots */
-.carousel-dots {
+.carousel__dots {
     position: absolute;
     bottom: 1rem;
     left: 50%;
@@ -209,7 +210,7 @@
     display: none;
 }
 
-.carousel-dot {
+.carousel__dot {
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -220,43 +221,43 @@
     padding: 0;
 }
 
-.carousel-dot-active {
+.carousel__dot--active {
     background: #fff;
 }
 
 /* Mobile */
 @media (width <= 768px) {
-    .carousel-inner {
+    .carousel__inner {
         height: 400px;
     }
 
-    .carousel-item-content {
+    .carousel__item-content {
         padding: 1.25rem 3rem 2.5rem;
     }
 
-    .carousel-item-title {
+    .carousel__item-title {
         font-size: 32px;
     }
 
-    .carousel-item-desc {
-        font-size: 16px;
-        margin-bottom: 1rem;
+    .carousel__item-desc{
+      font-size: 16px;
+      margin-bottom: 1rem;
     }
 
-    .carousel-item-content h2 {
+    .carousel__item-content h2 {
         font-size: 28px;
     }
 
-    .carousel-item-content #drive-ai-first-outcomes {
+    .carousel__item-content #drive-ai-first-outcomes {
         font-size: 28px;
     }
 
-    .carousel-item-cta {
+    .carousel__item-cta {
         padding: 0.5rem 2rem;
         font-size: 14px;
     }
 
-    .carousel-control {
+    .carousel__control {
         width: 36px;
         height: 36px;
         font-size: 1.5rem;
