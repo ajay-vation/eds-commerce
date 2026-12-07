@@ -28,7 +28,7 @@
     ]
   },
   {
-    "id": "carousel",
+    "id": "carousel-filter",
     "components": [
       "carousel-item"
     ]
