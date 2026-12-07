@@ -12,8 +12,13 @@ function extractVideoSrc(row) {
 }
 
 function ensureBackgroundVideo(block, videoSrc) {
-  const resolvedSrc = videoSrc || '/assets/updatedherovideo.mp4';
+  const resolvedSrc = (videoSrc || '').trim();
   let bgVideo = block.querySelector('.carousel-bg-video');
+
+  if (!resolvedSrc) {
+    bgVideo?.remove();
+    return null;
+  }
 
   if (!bgVideo) {
     bgVideo = document.createElement('video');
@@ -23,17 +28,20 @@ function ensureBackgroundVideo(block, videoSrc) {
     bgVideo.loop = true;
     bgVideo.playsInline = true;
     bgVideo.preload = 'metadata';
-
-    const source = document.createElement('source');
-    source.type = 'video/mp4';
-    bgVideo.append(source);
     block.prepend(bgVideo);
   }
 
-  const source = bgVideo.querySelector('source') || document.createElement('source');
-  source.src = resolvedSrc;
-  source.type = 'video/mp4';
-  if (!source.parentElement) bgVideo.prepend(source);
+  let source = bgVideo.querySelector('source');
+  if (!source) {
+    source = document.createElement('source');
+    source.type = 'video/mp4';
+    bgVideo.append(source);
+  }
+
+  if (source.getAttribute('src') !== resolvedSrc) {
+    source.setAttribute('src', resolvedSrc);
+    bgVideo.load();
+  }
 
   return bgVideo;
 }
@@ -118,10 +126,12 @@ export default function decorate(block) {
   const bgVideo = ensureBackgroundVideo(block, videoSrc);
 
   const activeTitle = block.querySelector(':scope > .carousel__title') || existingTitle;
-  if (activeTitle && activeTitle.parentElement !== block) {
-    bgVideo.after(activeTitle);
-  } else if (activeTitle) {
-    bgVideo.after(activeTitle);
+  if (activeTitle) {
+    if (bgVideo) {
+      bgVideo.after(activeTitle);
+    } else if (activeTitle.parentElement !== block) {
+      block.prepend(activeTitle);
+    }
   }
 
   let carouselInner = block.querySelector('.carousel__inner');
@@ -130,8 +140,12 @@ export default function decorate(block) {
     carouselInner.classList.add('carousel__inner');
   }
   const anchorAfter = activeTitle || bgVideo;
-  if (carouselInner.previousElementSibling !== anchorAfter) {
-    anchorAfter.after(carouselInner);
+  if (anchorAfter) {
+    if (carouselInner.previousElementSibling !== anchorAfter) {
+      anchorAfter.after(carouselInner);
+    }
+  } else if (carouselInner.parentElement !== block) {
+    block.prepend(carouselInner);
   }
 
   const slides = [...new Set([...existingSlides, ...candidateSlideRows])];
