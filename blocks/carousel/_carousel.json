@@ -35,8 +35,7 @@
   "models": [
     {
       "id": "carousel",
-      "fields": [],
-      "container": true
+      "fields": []
     },
     {
       "id": "carousel-item",
@@ -44,16 +43,11 @@
         {
           "component": "reference",
           "name": "image",
-          "label": "Slide Image",
+          "label": "Carousel Item Image",
           "multi": false
         },
         {
-          "component": "text",
-          "name": "imageAlt",
-          "label": "Image Alt Text"
-        },
-        {
-          "component": "text",
+          "component": "richtext",
           "name": "title",
           "label": "Item Title"
         },
@@ -66,11 +60,6 @@
           "component": "aem-content",
           "name": "link",
           "label": "Button Link"
-        },
-        {
-          "component": "text",
-          "name": "linkText",
-          "label": "Button Text"
         }
       ]
     }
