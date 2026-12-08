@@ -147,14 +147,22 @@
       {
         "component": "text",
         "name": "title",
-        "label": "Title",
+        "label": "Cards Main Title",
         "value": "",
         "valueType": "string"
       },
       {
+        "component": "reference",
+        "name": "bg",
+        "label": "Background Asset",
+        "value": "",
+        "valueType": "string",
+        "repeatable": false
+      },
+      {
         "component": "select",
         "name": "background",
-        "label": "Background",
+        "label": "Background Style",
         "value": "dark",
         "valueType": "string",
         "options": [
@@ -175,14 +183,6 @@
             "value": "bg"
           }
         ]
-      },
-      {
-        "component": "reference",
-        "name": "bg",
-        "label": "Background Asset",
-        "value": "",
-        "valueType": "string",
-        "multi": false
       }
     ]
   },
@@ -220,7 +220,7 @@
         "label": "Image / Background Artwork",
         "value": "",
         "valueType": "string",
-        "multi": false,
+        "repeatable": false,
         "condition": {
           "!==": [
             {
@@ -245,16 +245,16 @@
         "valueType": "string"
       },
       {
-        "component": "text",
+        "component": "richtext",
         "name": "title",
-        "label": "Title",
+        "label": "Card Title",
         "value": "",
         "valueType": "string"
       },
       {
         "component": "richtext",
         "name": "description",
-        "label": "Description",
+        "label": "Card Description",
         "value": "",
         "valueType": "string"
       },
@@ -268,14 +268,14 @@
       {
         "component": "text",
         "name": "ctaText",
-        "label": "CTA Text",
+        "label": "Button Text",
         "value": "",
         "valueType": "string"
       },
       {
-        "component": "contentlink",
+        "component": "aem-content",
         "name": "ctaLink",
-        "label": "CTA Link",
+        "label": "Button Link",
         "value": "",
         "valueType": "string"
       }
