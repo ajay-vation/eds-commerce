@@ -57,9 +57,9 @@ function buildCardElement(row) {
   const ctaHref = cells[8]?.querySelector('a')?.getAttribute('href')?.trim()
     || cells[8]?.textContent.trim()
     || '';
-  const rawVariant = (cells[9]?.textContent.trim() || 'default').toLowerCase();
-  const variant = CARD_VARIANTS.includes(rawVariant) ? rawVariant : 'default';
+  const rawVariant = (cells[0]?.textContent.trim() || 'default').toLowerCase();
 
+  const variant = CARD_VARIANTS.includes(rawVariant) ? rawVariant : 'default';
   li.classList.add(`cards-card--${variant}`);
 
   if (cardBgUrl) {
