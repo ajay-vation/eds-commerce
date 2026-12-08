@@ -31,8 +31,9 @@
     pointer-events: none;
 }
 
-/* Keep carousel slides, controls, and overlays above the overlay */
-.carousel > :not(.carousel-bg-video) {
+/* Keep slides and title above the overlay.
+   Controls and dots are excluded so they keep position: absolute. */
+.carousel > :not(.carousel-bg-video, .carousel__control, .carousel__dots) {
     position: relative;
     z-index: 2;
 }
@@ -47,11 +48,16 @@
     color: #fff;
 }
 
-/* Inner */
+/* Inner: height is capped so the editor iframe cannot grow in a loop */
 .carousel__inner {
     position: relative;
     width: 100%;
-    height: calc(100vh - 72px);
+    height: min(720px, calc(100vh - 72px));
+}
+
+/* Fixed height inside the Universal Editor */
+.adobe-ue-edit .carousel__inner {
+    height: 600px;
 }
 
 /* Item */
@@ -70,6 +76,11 @@
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
+}
+
+/* Hidden empty cells that the editor still tracks */
+.carousel__item-col--empty {
+    display: none;
 }
 
 /* Image */
@@ -183,7 +194,7 @@
     justify-content: center;
     line-height: 1;
     padding: 0 0 4px;
-    display: none;
+    display: flex;
 }
 
 .carousel__control:hover {
@@ -206,6 +217,12 @@
     transform: translateX(-50%);
     gap: 0.5rem;
     z-index: 3;
+    display: flex;
+}
+
+/* The JS toggles the hidden attribute, so it must win over display: flex */
+.carousel__control[hidden],
+.carousel__dots[hidden] {
     display: none;
 }
 
@@ -226,7 +243,8 @@
 
 /* Mobile */
 @media (width <= 768px) {
-    .carousel__inner {
+    .carousel__inner,
+    .adobe-ue-edit .carousel__inner {
         height: 400px;
     }
 

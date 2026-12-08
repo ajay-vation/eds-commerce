@@ -2,6 +2,14 @@ const DEFAULT_FALLBACK_VIDEO = '/assets/updatedherovideo.mp4';
 const AUTO_SLIDE_ENABLED = true;
 const AUTO_SLIDE_INTERVAL_MS = 5000;
 
+const isEditor = () => document.documentElement.classList.contains('adobe-ue-edit');
+
+function hasEditorAttr(el) {
+  return [...el.attributes].some(
+    (attr) => attr.name.startsWith('data-aue-') || attr.name.startsWith('data-richtext-'),
+  );
+}
+
 function extractVideoSrc(row) {
   if (!row) return '';
   const anchor = row.querySelector('a[href]');
@@ -86,12 +94,6 @@ function ensureBackgroundVideo(block, videoSrc) {
   return bgVideo;
 }
 
-function isSlideEmpty(slide) {
-  const hasMedia = Boolean(slide.querySelector('picture, img, video, svg'));
-  const hasText = slide.textContent.trim().length > 0;
-  return !hasMedia && !hasText;
-}
-
 export default function decorate(block) {
   if (block.dataset.carouselDecorating === 'true') return;
   block.dataset.carouselDecorating = 'true';
@@ -120,7 +122,8 @@ export default function decorate(block) {
 
   const startTimer = () => {
     stopTimer();
-    if (!AUTO_SLIDE_ENABLED || items.length <= 1) return;
+    // No autoplay inside the Universal Editor (avoids constant re-layout)
+    if (!AUTO_SLIDE_ENABLED || isEditor() || items.length <= 1) return;
     const id = window.setInterval(() => goToSlide(currentIndex + 1), AUTO_SLIDE_INTERVAL_MS);
     block.dataset.carouselTimerId = String(id);
   };
@@ -147,8 +150,12 @@ export default function decorate(block) {
       const hasSlideModel = row.classList.contains('carousel__item');
       const isMultiColumn = row.children.length > 1;
       const hasSlideImage = Boolean(row.querySelector('picture, img'));
+      // A row carrying Universal Editor item instrumentation is always a slide,
+      // even when it is still empty (just added with the "+" button).
+      const isEditorItem = row.hasAttribute('data-aue-resource')
+        || row.getAttribute('data-aue-type') === 'component';
 
-      if (hasSlideModel || isMultiColumn || hasSlideImage || seenSlideRow) {
+      if (hasSlideModel || isMultiColumn || hasSlideImage || isEditorItem || seenSlideRow) {
         seenSlideRow = true;
         candidateSlideRows.push(row);
         return;
@@ -217,15 +224,8 @@ export default function decorate(block) {
       block.prepend(carouselInner);
     }
 
-    const allSlides = [...new Set([...existingSlides, ...candidateSlideRows])];
-    const nonEmptySlides = allSlides.filter((slide) => !isSlideEmpty(slide));
-    const slides = nonEmptySlides.length > 0 ? nonEmptySlides : allSlides;
-
-    allSlides.forEach((slide) => {
-      if (!slides.includes(slide)) {
-        slide.remove();
-      }
-    });
+    // Keep every slide, including empty ones, so the Content Tree stays in sync.
+    const slides = [...new Set([...existingSlides, ...candidateSlideRows])];
 
     slides.forEach((slide, i) => {
       if (!slide.classList.contains('carousel__item')) {
@@ -313,6 +313,7 @@ export default function decorate(block) {
           contentContainer.remove();
         }
 
+        // Clean up leftover empty cells, but keep (hide) ones the editor tracks.
         [...slide.children].forEach((child) => {
           if (
             child === contentContainer
@@ -325,7 +326,12 @@ export default function decorate(block) {
               'picture, img, video, h1, h2, h3, h4, h5, h6, a, button, p',
             );
           if (!hasRemainingContent) {
-            child.remove();
+            if (hasEditorAttr(child)) {
+              child.classList.add('carousel__item-col--empty');
+              child.hidden = true;
+            } else {
+              child.remove();
+            }
           }
         });
       }
