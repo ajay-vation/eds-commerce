@@ -305,10 +305,12 @@
   position: absolute;
   bottom: 0;
 }
+
 .cards .cards-card.cards-card--background .cards-card-category{
   font-size: 1.3rem;
   font-weight: 400;
 }
+
 .cards .cards-card.cards-card--background .cards-card-title {
    text-transform: uppercase;
    letter-spacing: 0.08em;
