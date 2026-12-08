@@ -126,7 +126,6 @@
     font-weight: 700 !important;
     background: linear-gradient(180deg, #ff00bf 0%, #ff0004 100%);
     background-clip: text;
-    background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
 }
