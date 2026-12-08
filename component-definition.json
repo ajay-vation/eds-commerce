@@ -128,29 +128,21 @@
                   "filter": "carousel-filter",
                   "structure": {
                     "element": "div",
-                    "classes": [
-                      "carousel"
-                    ],
+                    "classes": ["carousel"],
                     "children": [
                       {
                         "element": "h2",
-                        "classes": [
-                          "carousel-main-title"
-                        ],
+                        "classes": ["carousel-main-title"],
                         "binding": "title"
                       },
                       {
                         "element": "div",
-                        "classes": [
-                          "carousel-items"
-                        ],
+                        "classes": ["carousel-items"],
                         "repeat": "carousel-item",
                         "children": [
                           {
                             "element": "div",
-                            "classes": [
-                              "carousel-slide"
-                            ],
+                            "classes": ["carousel-slide"],
                             "children": [
                               {
                                 "element": "img",
@@ -166,9 +158,7 @@
                               },
                               {
                                 "element": "a",
-                                "classes": [
-                                  "button"
-                                ],
+                                "classes": ["button"],
                                 "binding": "link",
                                 "textContent": "ctaText"
                               }

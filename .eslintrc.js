@@ -29,7 +29,7 @@ module.exports = {
     {
       files: ['component-models.json', '**/component-models.json'],
       rules: {
-        'xwalk/max-cells': ['error', { card: 10 }],
+        'xwalk/max-cells': ['error', { card: 10, 'section-header': 10 }],
         'xwalk/no-orphan-collapsible-fields': 'off',
       },
     },
