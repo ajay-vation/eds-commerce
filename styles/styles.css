@@ -22,7 +22,7 @@
         #2b3556 55%,
         #3b63fb 100%
     );
-    --on-dark-text-color: #ffffff;
+    --on-dark-text-color: #fff;
     --on-dark-muted-color: #d6dbe8;
     --text-color: #131313;
     --link-color: #3b63fb;
@@ -124,18 +124,23 @@ h6 {
 h1 {
     font-size: var(--heading-font-size-xxl);
 }
+
 h2 {
     font-size: var(--heading-font-size-xl);
 }
+
 h3 {
     font-size: var(--heading-font-size-l);
 }
+
 h4 {
     font-size: var(--heading-font-size-m);
 }
+
 h5 {
     font-size: var(--heading-font-size-s);
 }
+
 h6 {
     font-size: var(--heading-font-size-xs);
 }

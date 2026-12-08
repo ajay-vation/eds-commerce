@@ -1,15 +1,16 @@
 .cards {
   position: relative;
   overflow: hidden;
-  padding: 80px 0px;
+  padding: 80px 0;
   color: var(--text-color, #111827);
   background-color: var(--background-color, #fff);
 }
 
 /* Block background variants */
-.cards.cards--bg-light {
+.cards.cards--bg-transparent {
   background-color: unset;
 }
+
 .cards.cards--bg-light {
   --cards-surface: #fff;
   --cards-card-bg: #fff;
@@ -284,6 +285,6 @@
 
 @media (width >= 900px) {
   .cards {
-    padding: 80px 0px;
+    padding: 80px 0;
   }
 }
