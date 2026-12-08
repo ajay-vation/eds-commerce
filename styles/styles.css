@@ -12,9 +12,13 @@
 
 :root {
     /* colors */
-    --background-color: white;
+    --background-color: #ffffff;
     --light-color: #f8f8f8;
     --dark-color: #505050;
+    --dark-surface-color: #131313;
+    --gradient-background: linear-gradient(135deg, #131313 0%, #2b3556 55%, #3b63fb 100%);
+    --on-dark-text-color: #ffffff;
+    --on-dark-muted-color: #d6dbe8;
     --text-color: #131313;
     --link-color: #3b63fb;
     --link-hover-color: #1d3ecf;
@@ -340,9 +344,85 @@ main > .section:first-of-type {
 }
 
 /* section metadata */
-main .section.light,
-main .section.highlight {
-    background-color: var(--light-color);
+main > .section.light,
+main > .section.highlight,
+main > .section[data-background="light"] {
     margin: 0;
     padding: 40px 0;
+    background-color: var(--light-color);
+    color: var(--text-color);
+}
+
+main > .section.dark,
+main > .section[data-background="dark"] {
+    margin: 0;
+    padding: 40px 0;
+    background-color: var(--dark-surface-color);
+    color: var(--on-dark-text-color);
+}
+
+main > .section.gradient,
+main > .section[data-background="gradient"] {
+    margin: 0;
+    padding: 40px 0;
+    background: var(--gradient-background);
+    color: var(--on-dark-text-color);
+}
+
+main > .section.dark h1,
+main > .section.dark h2,
+main > .section.dark h3,
+main > .section.dark h4,
+main > .section.dark h5,
+main > .section.dark h6,
+main > .section.gradient h1,
+main > .section.gradient h2,
+main > .section.gradient h3,
+main > .section.gradient h4,
+main > .section.gradient h5,
+main > .section.gradient h6,
+main > .section[data-background="dark"] h1,
+main > .section[data-background="dark"] h2,
+main > .section[data-background="dark"] h3,
+main > .section[data-background="dark"] h4,
+main > .section[data-background="dark"] h5,
+main > .section[data-background="dark"] h6,
+main > .section[data-background="gradient"] h1,
+main > .section[data-background="gradient"] h2,
+main > .section[data-background="gradient"] h3,
+main > .section[data-background="gradient"] h4,
+main > .section[data-background="gradient"] h5,
+main > .section[data-background="gradient"] h6 {
+    color: var(--on-dark-text-color);
+}
+
+main > .section.dark a:any-link,
+main > .section.gradient a:any-link,
+main > .section[data-background="dark"] a:any-link,
+main > .section[data-background="gradient"] a:any-link {
+    color: var(--on-dark-muted-color);
+}
+
+main > .section.dark a.button.secondary,
+main > .section.dark button.button.secondary,
+main > .section.gradient a.button.secondary,
+main > .section.gradient button.button.secondary,
+main > .section[data-background="dark"] a.button.secondary,
+main > .section[data-background="dark"] button.button.secondary,
+main > .section[data-background="gradient"] a.button.secondary,
+main > .section[data-background="gradient"] button.button.secondary {
+    border-color: var(--on-dark-text-color);
+    color: var(--on-dark-text-color);
+}
+
+main > .section.dark a.button.secondary:hover,
+main > .section.dark button.button.secondary:hover,
+main > .section.gradient a.button.secondary:hover,
+main > .section.gradient button.button.secondary:hover,
+main > .section[data-background="dark"] a.button.secondary:hover,
+main > .section[data-background="dark"] button.button.secondary:hover,
+main > .section[data-background="gradient"] a.button.secondary:hover,
+main > .section[data-background="gradient"] button.button.secondary:hover {
+    background-color: rgb(255 255 255 / 12%);
+    color: var(--on-dark-text-color);
 }
