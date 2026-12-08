@@ -53,5 +53,9 @@
     "components": [
       "teaser"
     ]
+  },
+  {
+    "id": "section-header",
+    "components": []
   }
 ]

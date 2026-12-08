@@ -99,7 +99,7 @@
 .cards .cards-card img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
 }
 
@@ -154,7 +154,7 @@
   flex-direction: column;
   flex: 1 1 auto;
   gap: 10px;
-  margin: 16px;
+  margin: 24px;
 }
 
 .cards .cards-card-badge {
@@ -274,10 +274,11 @@
 
 /* Card variant: background */
 .cards .cards-card.cards-card--background {
-  min-height: 320px;
+  min-height: 480px;
+  height: 480px;
   color: #fff;
   background-color: #0c1b29;
-  border-color: rgb(255 255 255 / 16%);
+  border: unset;
 }
 
 .cards .cards-card.cards-card--background::after {
@@ -298,6 +299,19 @@
 .cards .cards-card.cards-card--background .cards-card-category,
 .cards .cards-card.cards-card--background .cards-card-description {
   color: rgb(241 245 249 / 90%);
+}
+
+.cards .cards-card.cards-card--background .cards-card-body {
+  position: absolute;
+  bottom: 0;
+}
+.cards .cards-card.cards-card--background .cards-card-category{
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+.cards .cards-card.cards-card--background .cards-card-title {
+   text-transform: uppercase;
+   letter-spacing: 0.08em;
 }
 
 /* Card variant: profile */
