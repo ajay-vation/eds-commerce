@@ -233,7 +233,7 @@
         "repeatable": false
       },
       {
-        "component": "multiselect",
+        "component": "select",
         "name": "style",
         "label": "Style Variant",
         "options": [
