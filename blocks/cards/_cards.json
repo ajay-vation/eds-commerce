@@ -58,6 +58,7 @@
           "value": "dark",
           "valueType": "string",
           "options": [
+            { "name": "Transparent", "value": "transparent" },
             { "name": "Light", "value": "light" },
             { "name": "Dark", "value": "dark" },
             { "name": "Gradient", "value": "gradient" },

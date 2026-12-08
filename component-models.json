@@ -179,6 +179,10 @@
         "valueType": "string",
         "options": [
           {
+            "name": "Transparent",
+            "value": "transparent"
+          },
+          {
             "name": "Light",
             "value": "light"
           },

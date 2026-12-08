@@ -157,7 +157,6 @@ export default function decorate(block) {
 
   try {
     const rows = [...block.children];
-    let titleHtml = '';
     let bgVariant = 'dark';
     let bgAssetUrl = '';
     const cardRows = [];
@@ -184,24 +183,12 @@ export default function decorate(block) {
       const asset = extractAssetUrl(row);
       if (asset) {
         bgAssetUrl = asset;
-        return;
-      }
-
-      if (text.length > 0 || row.querySelector('h1, h2, h3, h4, h5, h6, p')) {
-        titleHtml = row.innerHTML.trim();
       }
     });
 
     applyBlockBackground(block, bgVariant, bgAssetUrl);
 
     const fragment = document.createDocumentFragment();
-
-    if (titleHtml) {
-      const headingWrap = document.createElement('div');
-      headingWrap.className = 'cards-title';
-      headingWrap.innerHTML = titleHtml;
-      fragment.append(headingWrap);
-    }
 
     const ul = document.createElement('ul');
     ul.className = 'cards-list';
