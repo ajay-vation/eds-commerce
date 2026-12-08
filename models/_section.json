@@ -26,9 +26,9 @@
           "description": "The label shown for this section in the Content Tree"
         },
         {
-          "component": "multiselect",
-          "name": "style",
-          "label": "Style / Variant",
+          "component": "select",
+          "name": "background",
+          "label": "Background Theme",
           "options": [
             {
               "name": "Light",
