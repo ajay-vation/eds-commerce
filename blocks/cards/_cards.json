@@ -77,10 +77,11 @@
           "value": "media-top",
           "valueType": "string",
           "options": [
-            { "name": "Media Top", "value": "media-top" },
+            { "name": "Default (Media Top)", "value": "default" },
+            { "name": "Background", "value": "background" },
             { "name": "Overlay", "value": "overlay" },
-            { "name": "Text Only", "value": "text-only" },
-            { "name": "Profile / Highlight", "value": "profile" }
+            { "name": "Profile / Highlight", "value": "profile" },
+            { "name": "Text Only", "value": "text-only" }
           ]
         },
         {
@@ -91,10 +92,7 @@
           "valueType": "string",
           "repeatable": false,
           "condition": {
-            "!==": [
-              { "var": "variant" },
-              "text-only"
-            ]
+            "!==": [{ "var": "variant" }, "text-only"]
           }
         },
         {

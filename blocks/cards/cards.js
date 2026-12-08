@@ -2,7 +2,7 @@ import { createOptimizedPicture } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 
 const BACKGROUND_VARIANTS = ['transparent', 'light', 'dark', 'gradient', 'bg'];
-const CARD_VARIANTS = ['default', 'background', 'overlay', 'profile', 'text-only', 'something-else'];
+const CARD_VARIANTS = ['default', 'background', 'overlay', 'profile', 'text-only'];
 
 function extractAssetUrl(cell) {
   if (!cell) return '';
