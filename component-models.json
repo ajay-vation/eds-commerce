@@ -131,11 +131,23 @@
       {
         "component": "multiselect",
         "name": "style",
-        "label": "Style",
+        "label": "Style / Variant",
         "options": [
+          {
+            "name": "Light",
+            "value": "light"
+          },
           {
             "name": "Highlight",
             "value": "highlight"
+          },
+          {
+            "name": "Dark",
+            "value": "dark"
+          },
+          {
+            "name": "Gradient",
+            "value": "gradient"
           }
         ]
       }
