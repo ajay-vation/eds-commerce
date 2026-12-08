@@ -33,77 +33,116 @@
   ],
   "models": [
     {
-      "id": "card",
+      "id": "cards",
       "fields": [
         {
-          "component": "reference",
-          "valueType": "string",
-          "name": "bg",
+          "component": "text",
+          "name": "title",
+          "label": "Title",
+          "value": "",
+          "valueType": "string"
+        },
+        {
+          "component": "select",
+          "name": "background",
           "label": "Background",
-          "multi": false
+          "value": "dark",
+          "valueType": "string",
+          "options": [
+            { "name": "Light", "value": "light" },
+            { "name": "Dark", "value": "dark" },
+            { "name": "Gradient", "value": "gradient" },
+            { "name": "BG", "value": "bg" }
+          ]
         },
         {
           "component": "reference",
+          "name": "bg",
+          "label": "Background Asset",
+          "value": "",
           "valueType": "string",
-          "name": "image",
-          "label": "Image",
           "multi": false
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "fields": [
+        {
+          "component": "select",
+          "name": "variant",
+          "label": "Card Layout Variant",
+          "value": "media-top",
+          "valueType": "string",
+          "options": [
+            { "name": "Media Top", "value": "media-top" },
+            { "name": "Overlay", "value": "overlay" },
+            { "name": "Text Only", "value": "text-only" },
+            { "name": "Profile / Highlight", "value": "profile" }
+          ]
+        },
+        {
+          "component": "reference",
+          "name": "image",
+          "label": "Image / Background Artwork",
+          "value": "",
+          "valueType": "string",
+          "multi": false,
+          "condition": {
+            "!==": [
+              { "var": "variant" },
+              "text-only"
+            ]
+          }
+        },
+        {
+          "component": "text",
+          "name": "badge",
+          "label": "Badge / Tag",
+          "value": "",
+          "valueType": "string"
         },
         {
           "component": "text",
           "name": "category",
+          "label": "Category / Subtitle",
           "value": "",
-          "label": "Category",
           "valueType": "string"
         },
         {
-          "component": "richtext",
+          "component": "text",
           "name": "title",
-          "value": "",
           "label": "Title",
+          "value": "",
           "valueType": "string"
         },
         {
           "component": "richtext",
           "name": "description",
-          "value": "",
           "label": "Description",
+          "value": "",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
+          "name": "tags",
+          "label": "Tags (comma-separated)",
+          "value": "",
           "valueType": "string"
         },
         {
           "component": "text",
           "name": "ctaText",
+          "label": "CTA Text",
           "value": "",
-          "label": "Call to Action Text",
           "valueType": "string"
         },
         {
           "component": "contentlink",
           "name": "ctaLink",
+          "label": "CTA Link",
           "value": "",
-          "label": "Call to Action Link",
           "valueType": "string"
-        },
-        {
-          "component": "select",
-          "name": "variant",
-          "value": "default",
-          "label": "Variant",
-          "valueType": "string",
-          "options": [
-            {
-              "name": "Default",
-              "value": "default"
-            },
-            {
-              "name": "Background",
-              "value": "background"
-            },
-            {
-              "name": "Hover",
-              "value": "something-else"
-            }
-          ]
         }
       ]
     }

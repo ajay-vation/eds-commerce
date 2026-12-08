@@ -164,8 +164,8 @@ export default function decorate(block) {
       const textVal = row.textContent.trim();
       const lowerVal = textVal.toLowerCase();
 
-      if (lowerVal === 'default' || lowerVal === 'minimal') {
-        block.classList.remove('carousel--default', 'carousel--minimal');
+      if (lowerVal === 'default' || lowerVal === 'hero') {
+        block.classList.remove('carousel--default', 'carousel--hero');
         block.classList.add(`carousel--${lowerVal}`);
         row.remove();
         return;
@@ -428,10 +428,6 @@ export default function decorate(block) {
       });
 
       block.dataset.carouselEventsBound = 'true';
-    }
-
-    if (!block.classList.contains('carousel-initialized')) {
-      block.classList.add('carousel-initialized');
     }
   } finally {
     delete block.dataset.carouselDecorating;
