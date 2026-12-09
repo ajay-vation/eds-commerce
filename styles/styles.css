@@ -384,10 +384,11 @@ main > .section[data-background="gradient"] {
     color: var(--on-dark-text-color);
 }
 
-.carousel-wrapper {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 0 !important;
+.carousel-wrapper:has(> .carousel--hero),
+.carousel-wrapper:has(.carousel--hero) {
+  width: 100%;
+  max-width: 100%;
+  padding: 0 !important;
 }
 
 main > .section:first-of-type {
@@ -399,16 +400,16 @@ main > .section:first-of-type {
     padding: 0 32px;
   }
 
+  main > .section > div + div {
+    margin-top: 32px;
+  }
+
   main > .section > div:first-child {
     padding-top: 80px;
   }
 
   main > .section > div:last-child {
     padding-bottom: 80px;
-  }
-
-  main > .section > div + div {
-    margin-top: 32px;
   }
 }
 

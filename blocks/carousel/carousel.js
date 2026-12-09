@@ -1,3 +1,5 @@
+import { decorateIcons } from '../../scripts/aem.js';
+
 const DEFAULT_FALLBACK_VIDEO = '/assets/updatedherovideo.mp4';
 const AUTO_SLIDE_ENABLED = true;
 const AUTO_SLIDE_INTERVAL_MS = 5000;
@@ -6,7 +8,8 @@ const isEditor = () => document.documentElement.classList.contains('adobe-ue-edi
 
 function hasEditorAttr(el) {
   return [...el.attributes].some(
-    (attr) => attr.name.startsWith('data-aue-') || attr.name.startsWith('data-richtext-'),
+    (attr) => attr.name.startsWith('data-aue-')
+      || attr.name.startsWith('data-richtext-'),
   );
 }
 
@@ -124,7 +127,10 @@ export default function decorate(block) {
     stopTimer();
     // No autoplay inside the Universal Editor (avoids constant re-layout)
     if (!AUTO_SLIDE_ENABLED || isEditor() || items.length <= 1) return;
-    const id = window.setInterval(() => goToSlide(currentIndex + 1), AUTO_SLIDE_INTERVAL_MS);
+    const id = window.setInterval(
+      () => goToSlide(currentIndex + 1),
+      AUTO_SLIDE_INTERVAL_MS,
+    );
     block.dataset.carouselTimerId = String(id);
   };
 
@@ -155,7 +161,13 @@ export default function decorate(block) {
       const isEditorItem = row.hasAttribute('data-aue-resource')
         || row.getAttribute('data-aue-type') === 'component';
 
-      if (hasSlideModel || isMultiColumn || hasSlideImage || isEditorItem || seenSlideRow) {
+      if (
+        hasSlideModel
+        || isMultiColumn
+        || hasSlideImage
+        || isEditorItem
+        || seenSlideRow
+      ) {
         seenSlideRow = true;
         candidateSlideRows.push(row);
         return;
@@ -178,13 +190,18 @@ export default function decorate(block) {
         return;
       }
 
-      if (textVal.length > 0 || row.querySelector('h1, h2, h3, h4, h5, h6, p, span')) {
+      if (
+        textVal.length > 0
+        || row.querySelector('h1, h2, h3, h4, h5, h6, p, span')
+      ) {
         let titleEl = existingTitle;
         if (!titleEl) {
           titleEl = document.createElement('div');
           titleEl.classList.add('carousel__title');
         }
-        const nextHtml = [...row.childNodes].map((n) => n.outerHTML || n.textContent).join('');
+        const nextHtml = [...row.childNodes]
+          .map((n) => n.outerHTML || n.textContent)
+          .join('');
         if (titleEl.innerHTML !== nextHtml) {
           titleEl.textContent = '';
           titleEl.append(...row.childNodes);
@@ -232,7 +249,9 @@ export default function decorate(block) {
         slide.classList.add('carousel__item');
       }
       const shouldBeActive = i === 0;
-      if (slide.classList.contains('carousel__item--active') !== shouldBeActive) {
+      if (
+        slide.classList.contains('carousel__item--active') !== shouldBeActive
+      ) {
         slide.classList.toggle('carousel__item--active', shouldBeActive);
       }
 
@@ -241,7 +260,9 @@ export default function decorate(block) {
       );
 
       if (columns.length > 0) {
-        let contentContainer = slide.querySelector(':scope > .carousel__item-content');
+        let contentContainer = slide.querySelector(
+          ':scope > .carousel__item-content',
+        );
         if (!contentContainer) {
           contentContainer = document.createElement('div');
           contentContainer.classList.add('carousel__item-content');
@@ -280,8 +301,12 @@ export default function decorate(block) {
 
           if (isLastCta) {
             const existingLink = p.querySelector('a');
-            const label = (existingLink ? existingLink.textContent : p.textContent).trim();
-            let btn = contentContainer.querySelector(':scope > .carousel__item-cta');
+            const label = (
+              existingLink ? existingLink.textContent : p.textContent
+            ).trim();
+            let btn = contentContainer.querySelector(
+              ':scope > .carousel__item-cta',
+            );
             if (!btn) {
               btn = document.createElement('button');
               btn.type = 'button';
@@ -347,7 +372,12 @@ export default function decorate(block) {
       leftBtn.type = 'button';
       leftBtn.classList.add('carousel__control', 'carousel__control--left');
       leftBtn.setAttribute('aria-label', 'Previous slide');
-      leftBtn.textContent = '‹';
+
+      const leftIcon = document.createElement('span');
+      leftIcon.className = 'icon icon-left_arrow';
+      leftBtn.append(leftIcon);
+
+      decorateIcons(leftBtn);
       block.append(leftBtn);
     }
 
@@ -357,7 +387,12 @@ export default function decorate(block) {
       rightBtn.type = 'button';
       rightBtn.classList.add('carousel__control', 'carousel__control--right');
       rightBtn.setAttribute('aria-label', 'Next slide');
-      rightBtn.textContent = '›';
+
+      const rightIcon = document.createElement('span');
+      rightIcon.className = 'icon icon-right_arrow';
+      rightBtn.append(rightIcon);
+
+      decorateIcons(rightBtn);
       block.append(rightBtn);
     }
 
