@@ -478,22 +478,22 @@
         "valueType": "string"
       },
       {
-        "component": "multiselect",
+        "component": "select",
         "name": "classes",
         "label": "Layout / Style Variant",
         "valueType": "string",
         "options": [
           {
-            "name": "Centered",
-            "value": "centered"
+            "name": "Left",
+            "value": "left"
+          },
+          {
+            "name": "Center",
+            "value": "center"
           },
           {
             "name": "Split (Content Left, CTA Right)",
             "value": "split"
-          },
-          {
-            "name": "Compact",
-            "value": "compact"
           }
         ]
       }

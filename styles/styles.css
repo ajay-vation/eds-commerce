@@ -16,7 +16,11 @@
     --light-color: #f8f8f8;
     --dark-color: #505050;
     --dark-surface-color: #131313;
-    --radial-gradient-background: radial-gradient(circle at center, #242e4c, #000);
+    --radial-gradient-background: radial-gradient(
+        circle at center,
+        #242e4c,
+        #000
+    );
     --gradient-background: linear-gradient(
         135deg,
         #131313 0%,
@@ -114,12 +118,10 @@ h3,
 h4,
 h5,
 h6 {
-    margin-top: 0.8em;
-    margin-bottom: 0.25em;
+    margin: 0;
     font-family: var(--heading-font-family);
     font-weight: 600;
     line-height: 1.25;
-    scroll-margin: 40px;
 }
 
 h1 {
@@ -338,7 +340,6 @@ main > .section.light,
 main > .section.highlight,
 main > .section[data-background="light"] {
     margin: 0;
-    background-color: var(--light-color);
     color: var(--text-color);
 }
 
@@ -368,7 +369,7 @@ main > .section:first-of-type {
 
 @media (width >= 900px) {
     main > .section > div {
-        padding: 0 32px;
+        padding: 80px 32px;
     }
 }
 

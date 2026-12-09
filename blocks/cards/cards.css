@@ -1,7 +1,6 @@
 .cards {
   position: relative;
   overflow: hidden;
-  padding: 80px 0;
   color: var(--text-color, #111827);
   background-color: var(--background-color, #fff);
 }
@@ -362,9 +361,6 @@
 }
 
 @media (width >= 900px) {
-  .cards {
-    padding: 80px 0;
-  }
 
   .cards > ul,
   .cards .cards-list {
