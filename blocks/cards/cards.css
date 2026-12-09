@@ -244,7 +244,7 @@
   object-fit: cover;
 }
 
-/* Card variant: overlay */
+/* Card variant: overlay (base) */
 .cards .cards-card.cards-card--overlay {
   min-height: 472px;
   justify-content: flex-end;
@@ -300,24 +300,6 @@
 
 .cards .cards-card.cards-card--overlay .cards-card-cta.button {
   margin-top: 0;
-}
-
-.cards .cards-card.cards-card--overlay:hover .cards-card-image,
-.cards .cards-card.cards-card--overlay:focus-within .cards-card-image {
-  opacity: 0.15;
-}
-
-.cards .cards-card.cards-card--overlay:hover .cards-card-category,
-.cards .cards-card.cards-card--overlay:hover .cards-card-description,
-.cards .cards-card.cards-card--overlay:focus-within .cards-card-category,
-.cards .cards-card.cards-card--overlay:focus-within .cards-card-description {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease,
-    visibility 0s linear 0s;
 }
 
 /* Card variant: background */
@@ -407,6 +389,25 @@
 .cards .cards-card.cards-card--text-only .cards-card-body {
   justify-content: flex-start;
   margin: 24px;
+}
+
+/* Overlay interactive states (placed after variant rules so specificity ascends cleanly) */
+.cards .cards-card.cards-card--overlay:hover .cards-card-image,
+.cards .cards-card.cards-card--overlay:focus-within .cards-card-image {
+  opacity: 0.15;
+}
+
+.cards .cards-card.cards-card--overlay:hover .cards-card-category,
+.cards .cards-card.cards-card--overlay:hover .cards-card-description,
+.cards .cards-card.cards-card--overlay:focus-within .cards-card-category,
+.cards .cards-card.cards-card--overlay:focus-within .cards-card-description {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0s linear 0s;
 }
 
 @media (width >= 900px) {
