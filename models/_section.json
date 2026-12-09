@@ -65,6 +65,7 @@
         "fragment",
         "carousel",
         "feature-list",
+        "section-header",
         "teaser"
       ]
     }
