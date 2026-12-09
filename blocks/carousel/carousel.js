@@ -176,8 +176,8 @@ export default function decorate(block) {
       const textVal = row.textContent.trim();
       const lowerVal = textVal.toLowerCase();
 
-      if (lowerVal === 'default' || lowerVal === 'hero') {
-        block.classList.remove('carousel--default', 'carousel--hero');
+      if (lowerVal === 'default' || lowerVal === 'hero' || lowerVal === 'single' || lowerVal === 'multi') {
+        block.classList.remove('carousel--default', 'carousel--hero', 'carousel--single', 'carousel--multi');
         block.classList.add(`carousel--${lowerVal}`);
         row.remove();
         return;
