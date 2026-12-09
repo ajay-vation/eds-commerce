@@ -122,7 +122,7 @@
 
 .carousel__item-title {
     font-size: 78px;
-    font-weight: 700 !important;
+    font-weight: 700;
     margin: 0 0 0.5rem;
     color: #000;
     line-height: 1.2;
@@ -134,7 +134,7 @@
 }
 
 .carousel__item-title strong {
-    font-weight: 700 !important;
+    font-weight: 700;
     background: linear-gradient(180deg, #ff00bf 0%, #ff0004 100%);
     background-clip: text;
     color: transparent;
@@ -179,8 +179,8 @@
     top: 50%;
     transform: translateY(-50%);
     z-index: 3;
-    background: rgb(255 255 255 / 20%);
-    border: 1px solid rgb(0 0 0 / 10%);
+    background: unset;
+    border: 0;
     color: #000;
     width: 48px;
     height: 48px;
@@ -197,8 +197,35 @@
     display: flex;
 }
 
+.carousel .carousel__control .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background-color: var(--primary-light-color);
+    transition: background-color 0.2s ease;
+}
+
+.carousel .carousel__control .icon img {
+    display: none;
+}
+
+.carousel .carousel__control--left .icon-left_arrow {
+    mask: url("/icons/left_arrow.svg") center / contain no-repeat;
+}
+
+.carousel .carousel__control--right .icon-right_arrow {
+    mask: url("/icons/right_arrow.svg") center / contain no-repeat;
+}
+
+.carousel .carousel__control:hover .icon,
+.carousel .carousel__control:focus-visible .icon {
+    background-color: var(--primary-hover-color);
+}
+
 .carousel__control:hover {
-    background: rgb(0 0 0 / 20%);
+    background: unset;
 }
 
 .carousel__control--left {
@@ -228,25 +255,70 @@
 
 .carousel__dot {
     width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 1px solid rgb(0 0 0 / 20%);
-    background: transparent;
+    height: 8px;
+    border: unset;
+    background: grey;
     cursor: pointer;
     transition: background 0.2s ease;
     padding: 0;
 }
 
 .carousel__dot--active {
+    width: 28px;
     background: #fff;
 }
 
-.carousel--hero .carousel__dot{
+/* Hero */
+.carousel--hero .carousel__dot {
     display: none;
 }
 
-.carousel--hero .carousel__control{
+.carousel--hero .carousel__control {
     display: none;
+}
+
+/* Single */
+.carousel--single {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+}
+.carousel--single .carousel__inner {
+    height: 450px;
+}
+.carousel--single .carousel__item-content {
+    align-items: start;
+    padding: 36px;
+}
+.carousel--single .carousel__item-desc {
+    text-align: start;
+}
+.carousel--single .carousel__item-title, .carousel--single .carousel__item-desc{
+    color:var(--light-color);
+}
+.carousel--single .carousel__item-title{
+    font-size: 3rem;
+    font-weight: 400;
+}
+
+.carousel--single .carousel__item-desc{
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.carousel--single > :not(.carousel__control) {
+    flex: 0 0 100%;
+    width: 100%;
+}
+
+.carousel--single > .carousel__control {
+    position: static;
+    transform: none;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Mobile */

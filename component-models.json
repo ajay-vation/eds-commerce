@@ -366,8 +366,14 @@
       },
       {
         "component": "text",
-        "name": "link",
-        "label": "Button Link URL",
+        "name": "ctaText",
+        "label": "CTA Text",
+        "valueType": "string"
+      },
+      {
+        "component": "aem-content",
+        "name": "ctaLink",
+        "label": "CTA Link",
         "valueType": "string"
       }
     ]

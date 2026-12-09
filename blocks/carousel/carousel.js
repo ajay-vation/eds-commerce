@@ -13,6 +13,20 @@ function hasEditorAttr(el) {
   );
 }
 
+function isUrlOrPath(value = '') {
+  const trimmed = value.trim();
+  return (
+    trimmed.startsWith('/')
+    || trimmed.startsWith('./')
+    || trimmed.startsWith('../')
+    || trimmed.startsWith('#')
+    || trimmed.startsWith('http://')
+    || trimmed.startsWith('https://')
+    || trimmed.startsWith('mailto:')
+    || trimmed.startsWith('tel:')
+  );
+}
+
 function extractVideoSrc(row) {
   if (!row) return '';
   const anchor = row.querySelector('a[href]');
@@ -24,6 +38,98 @@ function extractVideoSrc(row) {
 
   const text = row.textContent.trim();
   return text.startsWith('/') || text.startsWith('http') ? text : '';
+}
+
+function extractCtaFromNodes(nodes) {
+  let ctaText = '';
+  let ctaLink = '';
+  const consumedNodes = new Set();
+  const remainingNodes = [];
+
+  nodes.forEach((node) => {
+    const anchor = node.matches?.('a[href]') ? node : node.querySelector?.('a[href]');
+    const rawText = (node.textContent || '').trim();
+
+    if (anchor) {
+      const href = (anchor.getAttribute('href') || '').trim();
+      const linkLabel = (anchor.textContent || '').trim();
+      if (href && !ctaLink) ctaLink = href;
+      if (linkLabel && !ctaText) ctaText = linkLabel;
+      consumedNodes.add(node);
+      return;
+    }
+
+    if (rawText && isUrlOrPath(rawText) && !ctaLink) {
+      ctaLink = rawText;
+      consumedNodes.add(node);
+    }
+  });
+
+  nodes.forEach((node) => {
+    if (consumedNodes.has(node)) return;
+    const rawText = (node.textContent || '').trim();
+    if (rawText && !ctaText && nodes.length > 1 && node === nodes[nodes.length - 1]) {
+      ctaText = rawText;
+      consumedNodes.add(node);
+      return;
+    }
+    remainingNodes.push(node);
+  });
+
+  // Fallback if ctaLink was found and a preceding text node holds the label
+  if (ctaLink && !ctaText && remainingNodes.length > 0) {
+    const lastRemaining = remainingNodes[remainingNodes.length - 1];
+    const candidateLabel = (lastRemaining.textContent || '').trim();
+    if (candidateLabel && candidateLabel.length <= 60 && !isUrlOrPath(candidateLabel)) {
+      ctaText = candidateLabel;
+      consumedNodes.add(lastRemaining);
+      remainingNodes.pop();
+    }
+  }
+
+  return {
+    ctaText,
+    ctaLink,
+    consumedNodes,
+    remainingNodes,
+  };
+}
+
+function renderCtaElement(contentContainer, { ctaText, ctaLink }) {
+  const existingCta = contentContainer.querySelector(':scope > .carousel__item-cta');
+  const label = (ctaText || ctaLink || '').trim();
+
+  if (!label && !ctaLink) {
+    existingCta?.remove();
+    return null;
+  }
+
+  let ctaEl = existingCta;
+  const desiredTag = ctaLink ? 'A' : 'BUTTON';
+
+  if (!ctaEl || ctaEl.tagName !== desiredTag) {
+    existingCta?.remove();
+    ctaEl = document.createElement(desiredTag.toLowerCase());
+    ctaEl.className = 'carousel__item-cta button';
+    if (!ctaLink) {
+      ctaEl.type = 'button';
+    }
+    contentContainer.append(ctaEl);
+  }
+
+  if (ctaLink && ctaEl.getAttribute('href') !== ctaLink) {
+    ctaEl.setAttribute('href', ctaLink);
+  }
+
+  if (ctaEl.textContent !== label) {
+    ctaEl.textContent = label;
+  }
+
+  if (ctaEl.parentElement !== contentContainer) {
+    contentContainer.append(ctaEl);
+  }
+
+  return ctaEl;
 }
 
 function ensureBackgroundVideo(block, videoSrc) {
@@ -268,7 +374,7 @@ export default function decorate(block) {
           contentContainer.classList.add('carousel__item-content');
         }
 
-        const collectedParagraphs = [];
+        const candidateTextNodes = [];
 
         columns.forEach((col) => {
           const media = col.querySelector('picture, img, video');
@@ -292,43 +398,47 @@ export default function decorate(block) {
           const paragraphs = [...col.querySelectorAll('p')].filter(
             (p) => !p.querySelector('picture, img, video'),
           );
-          collectedParagraphs.push(...paragraphs);
-        });
 
-        collectedParagraphs.forEach((p, idx) => {
-          const isLastCta = collectedParagraphs.length > 1
-            && idx === collectedParagraphs.length - 1;
-
-          if (isLastCta) {
-            const existingLink = p.querySelector('a');
-            const label = (
-              existingLink ? existingLink.textContent : p.textContent
-            ).trim();
-            let btn = contentContainer.querySelector(
-              ':scope > .carousel__item-cta',
-            );
-            if (!btn) {
-              btn = document.createElement('button');
-              btn.type = 'button';
-              btn.className = 'carousel__item-cta';
-              contentContainer.append(btn);
-            }
-            if (btn.textContent !== label) {
-              btn.textContent = label;
-            }
-            if (existingLink?.href && btn.dataset.href !== existingLink.href) {
-              btn.dataset.href = existingLink.href;
-            }
-            p.remove();
-          } else {
-            if (!p.classList.contains('carousel__item-desc')) {
-              p.classList.add('carousel__item-desc');
-            }
-            if (p.parentElement !== contentContainer) {
-              contentContainer.append(p);
-            }
+          if (paragraphs.length > 0) {
+            candidateTextNodes.push(...paragraphs);
+          } else if (col.textContent.trim().length > 0) {
+            candidateTextNodes.push(col);
           }
         });
+
+        const {
+          ctaText,
+          ctaLink,
+          consumedNodes,
+          remainingNodes,
+        } = extractCtaFromNodes(candidateTextNodes);
+
+        consumedNodes.forEach((node) => {
+          if (node.tagName === 'P' || node.tagName === 'A') {
+            node.remove();
+          } else {
+            node.textContent = '';
+          }
+        });
+
+        remainingNodes.forEach((node) => {
+          if (node.tagName === 'P') {
+            if (!node.classList.contains('carousel__item-desc')) {
+              node.classList.add('carousel__item-desc');
+            }
+            if (node.parentElement !== contentContainer) {
+              contentContainer.append(node);
+            }
+          } else if (node.textContent.trim().length > 0) {
+            const descP = document.createElement('p');
+            descP.className = 'carousel__item-desc';
+            descP.textContent = node.textContent.trim();
+            contentContainer.append(descP);
+            node.textContent = '';
+          }
+        });
+
+        renderCtaElement(contentContainer, { ctaText, ctaLink });
 
         if (contentContainer.children.length > 0) {
           if (contentContainer.parentElement !== slide) {
