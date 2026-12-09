@@ -100,7 +100,9 @@
           "label": "Style Variant",
           "options": [
             { "name": "Default", "value": "default" },
-            { "name": "Hero", "value": "hero" }
+            { "name": "Hero", "value": "hero" },
+            { "name": "Single", "value": "single" },
+            { "name": "Multi", "value": "multi" }
           ]
         }
       ]

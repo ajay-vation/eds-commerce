@@ -11,11 +11,36 @@
  */
 
 :root {
-    /* colors */
-    --background-color: white;
+    /* brand & accent palette */
+    --primary-color: #731e9d;
+    --primary-hover-color: #5b0e84;
+    --primary-light-color: #cb6aff;
+    --secondary-color: #2b3556;
+    --secondary-hover-color: #1e2640;
+    --accent-color: #9b3fd1;
+    --accent-subtle-color: #efe2f8;
+
+    /* surface & neutral palette */
+    --background-color: #fff;
+    --surface-color: #fff;
     --light-color: #f8f8f8;
+    --border-color: #e2e5ec;
+    --muted-color: #5a6270;
     --dark-color: #505050;
     --dark-surface-color: #131313;
+    --dark-elevated-color: #1c1c24;
+
+    /* semantic palette */
+    --success-color: #198754;
+    --success-bg-color: #eaf7f0;
+    --warning-color: #b45309;
+    --warning-bg-color: #fef3c7;
+    --error-color: #c92a2a;
+    --error-bg-color: #fdeaea;
+    --info-color: #1d4ed8;
+    --info-bg-color: #e8efff;
+
+    /* gradients */
     --radial-gradient-background: radial-gradient(
         circle at center,
         #242e4c,
@@ -25,13 +50,15 @@
         135deg,
         #131313 0%,
         #2b3556 55%,
-        #3b63fb 100%
+        var(--primary-color) 100%
     );
+
+    /* typography & link tokens */
     --on-dark-text-color: #fff;
     --on-dark-muted-color: #d6dbe8;
     --text-color: #131313;
-    --link-color: #3b63fb;
-    --link-hover-color: #1d3ecf;
+    --link-color: var(--primary-color);
+    --link-hover-color: var(--primary-hover-color);
 
     /* fonts */
     --body-font-family: "Poppins", sans-serif;
@@ -209,7 +236,6 @@ button.button {
     margin: 0;
     border: 2px solid transparent;
     border-radius: 2.4em;
-    padding: 0.5em 1.2em;
     font: inherit;
     font-weight: 500;
     line-height: 1.25;
@@ -228,18 +254,18 @@ button.button:disabled {
 
 a.button.primary,
 button.button.primary {
-    border-color: var(--text-color);
-    background-color: var(--text-color);
-    color: var(--background-color);
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
+    color: var(--on-dark-text-color);
 }
 
 a.button.primary:hover,
 a.button.primary:focus-visible,
 button.button.primary:hover,
 button.button.primary:focus-visible {
-    border-color: var(--dark-color);
-    background-color: var(--dark-color);
-    color: var(--light-color);
+    border-color: var(--primary-hover-color);
+    background-color: var(--primary-hover-color);
+    color: var(--on-dark-text-color);
 }
 
 a.button.primary[aria-disabled="true"],
@@ -255,18 +281,18 @@ button.button.primary:disabled:focus-visible {
 
 a.button.secondary,
 button.button.secondary {
-    border-color: var(--text-color);
+    border-color: var(--primary-color);
     background-color: transparent;
-    color: var(--text-color);
+    color: var(--primary-color);
 }
 
 a.button.secondary:hover,
 a.button.secondary:focus-visible,
 button.button.secondary:hover,
 button.button.secondary:focus-visible {
-    border-color: var(--dark-color);
+    border-color: var(--primary-hover-color);
     background-color: var(--light-color);
-    color: var(--dark-color);
+    color: var(--primary-hover-color);
 }
 
 a.button.secondary[aria-disabled="true"],
@@ -283,17 +309,18 @@ button.button.secondary:disabled:focus-visible {
 /* high-impact call-to-action */
 a.button.accent,
 button.button.accent {
-    border-color: var(--link-color);
-    background-color: var(--link-color);
-    color: var(--background-color);
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
+    color: var(--on-dark-text-color);
 }
 
 a.button.accent:hover,
 a.button.accent:focus-visible,
 button.button.accent:hover,
 button.button.accent:focus-visible {
-    border-color: var(--link-hover-color);
-    background-color: var(--link-hover-color);
+    border-color: var(--primary-hover-color);
+    background-color: var(--primary-hover-color);
+    color: var(--on-dark-text-color);
 }
 
 a.button.accent[aria-disabled="true"],
@@ -368,9 +395,21 @@ main > .section:first-of-type {
 }
 
 @media (width >= 900px) {
-    main > .section > div {
-        padding: 80px 32px;
-    }
+  main > .section > div {
+    padding: 0 32px;
+  }
+
+  main > .section > div:first-child {
+    padding-top: 80px;
+  }
+
+  main > .section > div:last-child {
+    padding-bottom: 80px;
+  }
+
+  main > .section > div + div {
+    margin-top: 32px;
+  }
 }
 
 /* section metadata */

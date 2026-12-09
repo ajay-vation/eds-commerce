@@ -329,6 +329,14 @@
           {
             "name": "Hero",
             "value": "hero"
+          },
+          {
+            "name": "Single",
+            "value": "single"
+          },
+          {
+            "name": "Multi",
+            "value": "multi"
           }
         ]
       }

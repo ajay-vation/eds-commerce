@@ -1,4 +1,4 @@
-import { createOptimizedPicture } from '../../scripts/aem.js';
+import { createOptimizedPicture, decorateIcons } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 
 const BACKGROUND_VARIANTS = ['transparent', 'light', 'dark', 'gradient', 'bg'];
@@ -134,13 +134,22 @@ function buildCardElement(row) {
       body.append(tagList);
     }
   }
-
   if (ctaText || ctaHref) {
     const ctaEl = document.createElement('a');
     ctaEl.className = 'cards-card-cta button';
     if (cells[8]) moveInstrumentation(cells[8], ctaEl);
-    ctaEl.textContent = ctaText || 'Learn more';
+
+    if (ctaText) {
+      ctaEl.textContent = ctaText;
+    } else {
+      const icon = document.createElement('span');
+      icon.className = 'icon icon-action_arrow';
+      ctaEl.append(icon);
+      ctaEl.setAttribute('aria-label', 'Learn more');
+    }
+
     ctaEl.href = ctaHref || '#';
+    decorateIcons(ctaEl);
     body.append(ctaEl);
   }
 
@@ -187,7 +196,6 @@ export default function decorate(block) {
     });
 
     applyBlockBackground(block, bgVariant, bgAssetUrl);
-
     const fragment = document.createDocumentFragment();
 
     const ul = document.createElement('ul');
