@@ -245,14 +245,62 @@
     background-color: var(--light-color, #f8f8f8);
 }
 
-/* Card variant: default / media-top */
+/* 1. Default (Media Top) */
 .cards .cards-card.cards-card--default .cards-card-image img,
 .cards .cards-card.cards-card--media-top .cards-card-image img {
     aspect-ratio: 4 / 3;
     object-fit: cover;
 }
 
-/* Card variant: overlay (base) */
+/* 2. Background */
+.cards .cards-card.cards-card--background {
+    min-height: 480px;
+    height: 480px;
+    color: var(--light-color, #f8f8f8);
+    background-color: var(--dark-color, #505050);
+    border: unset;
+}
+
+.cards .cards-card.cards-card--background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+        180deg,
+        rgb(7 18 28 / 45%) 0%,
+        rgb(7 18 28 / 82%) 100%
+    );
+    pointer-events: none;
+}
+
+.cards .cards-card.cards-card--background .cards-card-bg img {
+    height: 100%;
+    aspect-ratio: auto;
+    opacity: 0.45;
+}
+
+.cards .cards-card.cards-card--background .cards-card-body {
+    position: absolute;
+    bottom: 0;
+}
+
+.cards .cards-card.cards-card--background .cards-card-category {
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: rgb(241 245 249 / 90%);
+}
+
+.cards .cards-card.cards-card--background .cards-card-description {
+    color: rgb(241 245 249 / 90%);
+}
+
+.cards .cards-card.cards-card--background .cards-card-title {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* 3. Overlay */
 .cards .cards-card.cards-card--overlay {
     min-height: 472px;
     justify-content: flex-end;
@@ -310,55 +358,25 @@
     margin-top: 0;
 }
 
-/* Card variant: background */
-.cards .cards-card.cards-card--background {
-    min-height: 480px;
-    height: 480px;
-    color: var(--light-color, #f8f8f8);
-    background-color: var(--dark-color, #505050);
-    border: unset;
+.cards .cards-card.cards-card--overlay:hover .cards-card-image,
+.cards .cards-card.cards-card--overlay:focus-within .cards-card-image {
+    opacity: 0.15;
 }
 
-.cards .cards-card.cards-card--background::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: linear-gradient(
-        180deg,
-        rgb(7 18 28 / 45%) 0%,
-        rgb(7 18 28 / 82%) 100%
-    );
-    pointer-events: none;
+.cards .cards-card.cards-card--overlay:hover .cards-card-category,
+.cards .cards-card.cards-card--overlay:hover .cards-card-description,
+.cards .cards-card.cards-card--overlay:focus-within .cards-card-category,
+.cards .cards-card.cards-card--overlay:focus-within .cards-card-description {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        visibility 0s linear 0s;
 }
 
-.cards .cards-card.cards-card--background .cards-card-bg img {
-    height: 100%;
-    aspect-ratio: auto;
-    opacity: 0.45;
-}
-
-.cards .cards-card.cards-card--background .cards-card-title {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-}
-
-.cards .cards-card.cards-card--background .cards-card-body {
-    position: absolute;
-    bottom: 0;
-}
-
-.cards .cards-card.cards-card--background .cards-card-category {
-    font-size: 1.3rem;
-    font-weight: 400;
-    color: rgb(241 245 249 / 90%);
-}
-
-.cards .cards-card.cards-card--background .cards-card-description {
-    color: rgb(241 245 249 / 90%);
-}
-
-/* Card variant: profile */
+/* 4. Profile / Highlight */
 .cards .cards-card.cards-card--profile {
     text-align: center;
 }
@@ -392,7 +410,7 @@
     justify-content: center;
 }
 
-/* Card variant: text-only */
+/* 5. Text Only */
 .cards .cards-card.cards-card--text-only .cards-card-image,
 .cards .cards-card.cards-card--text-only .cards-card-bg {
     display: none;
@@ -401,25 +419,6 @@
 .cards .cards-card.cards-card--text-only .cards-card-body {
     justify-content: flex-start;
     margin: 24px;
-}
-
-/* Overlay interactive states (placed after variant rules so specificity ascends cleanly) */
-.cards .cards-card.cards-card--overlay:hover .cards-card-image,
-.cards .cards-card.cards-card--overlay:focus-within .cards-card-image {
-    opacity: 0.15;
-}
-
-.cards .cards-card.cards-card--overlay:hover .cards-card-category,
-.cards .cards-card.cards-card--overlay:hover .cards-card-description,
-.cards .cards-card.cards-card--overlay:focus-within .cards-card-category,
-.cards .cards-card.cards-card--overlay:focus-within .cards-card-description {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-    transition:
-        opacity 0.25s ease,
-        transform 0.25s ease,
-        visibility 0s linear 0s;
 }
 
 @media (width >= 900px) {
