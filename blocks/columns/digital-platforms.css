@@ -1,0 +1,11 @@
+/* blocks/columns/digital-platforms.css */
+.digital-platforms h1{
+       margin: 0;
+        font-size: clamp(3.35rem, 2.5vw, 2.125rem);
+        font-weight: 200;
+        line-height: 1.25;
+        text-transform: uppercase;
+}
+.digital-platforms h1 strong {
+  font-weight: 700;
+}

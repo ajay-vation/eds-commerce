@@ -10,6 +10,7 @@
  * governing permissions and limitations under the License.
  */
 @import "./icons.css";
+@import url('../blocks/columns/digital-platforms.css');
 
 :root {
     /* brand & accent palette */
