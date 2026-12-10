@@ -23,7 +23,7 @@
         {
           "component": "text",
           "valueType": "string",
-          "name": "class-name",
+          "name": "classes",
           "value": "",
           "label": "Class Name"
         },
