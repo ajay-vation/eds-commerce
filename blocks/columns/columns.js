@@ -1,4 +1,24 @@
+function applyAuthoredClassName(block) {
+  const rawClassName = block.dataset.className
+    || block.getAttribute('data-class-name')
+    || block.getAttribute('class-name')
+    || '';
+
+  const classTokens = rawClassName
+    .trim()
+    .split(/[\s,]+/)
+    .map((token) => token.toLowerCase().replace(/[^a-z0-9_-]/g, ''))
+    .filter(Boolean);
+
+  if (classTokens.length) {
+    block.classList.add(...classTokens);
+    block.closest('.section')?.classList.add(...classTokens);
+  }
+}
+
 export default function decorate(block) {
+  applyAuthoredClassName(block);
+
   const rows = [...block.children];
   const firstRowCols = rows[0] ? [...rows[0].children] : [];
   block.classList.add(`columns-${firstRowCols.length}-cols`);

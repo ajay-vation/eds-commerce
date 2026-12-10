@@ -384,9 +384,9 @@
       {
         "component": "text",
         "valueType": "string",
-        "name": "class",
+        "name": "class-name",
         "value": "",
-        "label": "Class"
+        "label": "Class Name"
       },
       {
         "component": "text",
