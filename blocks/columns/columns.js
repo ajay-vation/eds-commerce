@@ -1,17 +1,22 @@
 export default function decorate(block) {
-  const cols = [...block.firstElementChild.children];
-  block.classList.add(`columns-${cols.length}-cols`);
+  const rows = [...block.children];
+  const firstRowCols = rows[0] ? [...rows[0].children] : [];
+  block.classList.add(`columns-${firstRowCols.length}-cols`);
 
-  // setup image columns
-  [...block.children].forEach((row) => {
-    [...row.children].forEach((col) => {
-      const pic = col.querySelector('picture');
-      if (pic) {
-        const picWrapper = pic.closest('div');
-        if (picWrapper && picWrapper.children.length === 1) {
-          // picture is only content in column
-          picWrapper.classList.add('columns-img-col');
-        }
+  rows.forEach((row) => {
+    row.classList.add('columns-row');
+
+    [...row.children].forEach((col, index) => {
+      col.classList.add('columns-col', `columns-col-${index + 1}`);
+
+      const pictures = col.querySelectorAll('picture');
+      if (pictures.length > 1) {
+        // Multiple images inside one column
+        col.classList.add('columns-multi-img-col');
+        block.classList.add('columns-has-multi-img');
+      } else if (pictures.length === 1 && col.children.length === 1) {
+        // Single picture is the only child in the column
+        col.classList.add('columns-img-col');
       }
     });
   });

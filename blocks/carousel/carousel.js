@@ -15,7 +15,9 @@ function hasEditorAttr(el) {
 
 function isUrlOrPath(value = '') {
   const trimmed = value.trim();
-  return (
+  if (!trimmed || /\s/.test(trimmed)) return false;
+
+  if (
     trimmed.startsWith('/')
     || trimmed.startsWith('./')
     || trimmed.startsWith('../')
@@ -24,7 +26,40 @@ function isUrlOrPath(value = '') {
     || trimmed.startsWith('https://')
     || trimmed.startsWith('mailto:')
     || trimmed.startsWith('tel:')
-  );
+  ) {
+    return true;
+  }
+
+  // Match bare domains / paths like "google.com", "sub.example.org/path"
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(trimmed);
+}
+
+function normalizeHref(rawHref = '') {
+  const trimmed = rawHref.trim();
+  if (!trimmed) return '';
+  if (
+    trimmed.startsWith('/')
+    || trimmed.startsWith('./')
+    || trimmed.startsWith('../')
+    || trimmed.startsWith('#')
+    || trimmed.startsWith('http://')
+    || trimmed.startsWith('https://')
+    || trimmed.startsWith('mailto:')
+    || trimmed.startsWith('tel:')
+  ) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
+function isLikelyDescription(text = '') {
+  const trimmed = text.trim();
+  if (!trimmed || isUrlOrPath(trimmed)) return false;
+  // Sentences ending with punctuation or longer phrases are descriptions, not CTA buttons
+  if (/[.!?]$/.test(trimmed) || trimmed.split(/\s+/).length > 5) {
+    return true;
+  }
+  return false;
 }
 
 function extractVideoSrc(row) {
@@ -46,6 +81,7 @@ function extractCtaFromNodes(nodes) {
   const consumedNodes = new Set();
   const remainingNodes = [];
 
+  // Pass 1: extract explicit links and standalone URLs
   nodes.forEach((node) => {
     const anchor = node.matches?.('a[href]') ? node : node.querySelector?.('a[href]');
     const rawText = (node.textContent || '').trim();
@@ -53,39 +89,44 @@ function extractCtaFromNodes(nodes) {
     if (anchor) {
       const href = (anchor.getAttribute('href') || '').trim();
       const linkLabel = (anchor.textContent || '').trim();
-      if (href && !ctaLink) ctaLink = href;
-      if (linkLabel && !ctaText) ctaText = linkLabel;
+      if (href && !ctaLink) ctaLink = normalizeHref(href);
+      if (linkLabel && !ctaText && !isUrlOrPath(linkLabel) && !isLikelyDescription(linkLabel)) {
+        ctaText = linkLabel;
+      }
       consumedNodes.add(node);
       return;
     }
 
     if (rawText && isUrlOrPath(rawText) && !ctaLink) {
-      ctaLink = rawText;
+      ctaLink = normalizeHref(rawText);
       consumedNodes.add(node);
     }
   });
 
+  // Pass 2: pair a short CTA label with ctaLink, and keep descriptions in remainingNodes
   nodes.forEach((node) => {
     if (consumedNodes.has(node)) return;
     const rawText = (node.textContent || '').trim();
-    if (rawText && !ctaText && nodes.length > 1 && node === nodes[nodes.length - 1]) {
+
+    if (!rawText) {
+      remainingNodes.push(node);
+      return;
+    }
+
+    if (
+      ctaLink
+      && !ctaText
+      && !isUrlOrPath(rawText)
+      && !isLikelyDescription(rawText)
+      && rawText.length <= 40
+    ) {
       ctaText = rawText;
       consumedNodes.add(node);
       return;
     }
+
     remainingNodes.push(node);
   });
-
-  // Fallback if ctaLink was found and a preceding text node holds the label
-  if (ctaLink && !ctaText && remainingNodes.length > 0) {
-    const lastRemaining = remainingNodes[remainingNodes.length - 1];
-    const candidateLabel = (lastRemaining.textContent || '').trim();
-    if (candidateLabel && candidateLabel.length <= 60 && !isUrlOrPath(candidateLabel)) {
-      ctaText = candidateLabel;
-      consumedNodes.add(lastRemaining);
-      remainingNodes.pop();
-    }
-  }
 
   return {
     ctaText,
@@ -95,41 +136,53 @@ function extractCtaFromNodes(nodes) {
   };
 }
 
-function renderCtaElement(contentContainer, { ctaText, ctaLink }) {
+function renderCtaLink(contentContainer, { ctaText, ctaLink }) {
   const existingCta = contentContainer.querySelector(':scope > .carousel__item-cta');
-  const label = (ctaText || ctaLink || '').trim();
+  const resolvedHref = normalizeHref(ctaLink);
+  const label = (ctaText || '').trim();
 
-  if (!label && !ctaLink) {
+  if (!resolvedHref) {
     existingCta?.remove();
     return null;
   }
 
-  let ctaEl = existingCta;
-  const desiredTag = ctaLink ? 'A' : 'BUTTON';
-
-  if (!ctaEl || ctaEl.tagName !== desiredTag) {
+  let linkEl = existingCta;
+  if (!linkEl || linkEl.tagName !== 'A') {
     existingCta?.remove();
-    ctaEl = document.createElement(desiredTag.toLowerCase());
-    ctaEl.className = 'carousel__item-cta button';
-    if (!ctaLink) {
-      ctaEl.type = 'button';
-    }
-    contentContainer.append(ctaEl);
+    linkEl = document.createElement('a');
+    linkEl.className = 'carousel__item-cta button';
+    contentContainer.append(linkEl);
   }
 
-  if (ctaLink && ctaEl.getAttribute('href') !== ctaLink) {
-    ctaEl.setAttribute('href', ctaLink);
+  if (linkEl.getAttribute('href') !== resolvedHref) {
+    linkEl.setAttribute('href', resolvedHref);
   }
 
-  if (ctaEl.textContent !== label) {
-    ctaEl.textContent = label;
+  if (/^https?:\/\//i.test(resolvedHref)) {
+    linkEl.setAttribute('target', '_blank');
+    linkEl.setAttribute('rel', 'noopener noreferrer');
+  } else {
+    linkEl.removeAttribute('target');
+    linkEl.removeAttribute('rel');
   }
 
-  if (ctaEl.parentElement !== contentContainer) {
-    contentContainer.append(ctaEl);
+  if (label) {
+    linkEl.textContent = label;
+    linkEl.removeAttribute('aria-label');
+  } else {
+    linkEl.textContent = '';
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'icon icon-action_arrow';
+    linkEl.append(iconSpan);
+    linkEl.setAttribute('aria-label', 'Learn more');
+    decorateIcons(linkEl);
   }
 
-  return ctaEl;
+  if (linkEl.parentElement !== contentContainer) {
+    contentContainer.append(linkEl);
+  }
+
+  return linkEl;
 }
 
 function ensureBackgroundVideo(block, videoSrc) {
@@ -211,6 +264,17 @@ export default function decorate(block) {
   let items = [];
   let dotBtns = [];
 
+  const isMulti = () => block.classList.contains('carousel--multi');
+
+  const scrollMulti = (direction) => {
+    const inner = block.querySelector(':scope > .carousel__inner');
+    if (!inner) return;
+    const card = inner.querySelector(':scope > .carousel__item');
+    const gap = parseFloat(getComputedStyle(inner).gap) || 0;
+    const step = (card ? card.getBoundingClientRect().width : inner.clientWidth * 0.8) + gap;
+    inner.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
+
   const stopTimer = () => {
     if (block.dataset.carouselTimerId) {
       window.clearInterval(Number(block.dataset.carouselTimerId));
@@ -219,7 +283,7 @@ export default function decorate(block) {
   };
 
   const goToSlide = (index) => {
-    if (items.length === 0) return;
+    if (items.length === 0 || isMulti()) return;
     items[currentIndex]?.classList.remove('carousel__item--active');
     dotBtns[currentIndex]?.classList.remove('carousel__dot--active');
 
@@ -232,7 +296,7 @@ export default function decorate(block) {
   const startTimer = () => {
     stopTimer();
     // No autoplay inside the Universal Editor (avoids constant re-layout)
-    if (!AUTO_SLIDE_ENABLED || isEditor() || items.length <= 1) return;
+    if (!AUTO_SLIDE_ENABLED || isEditor() || isMulti() || items.length <= 1) return;
     const id = window.setInterval(
       () => goToSlide(currentIndex + 1),
       AUTO_SLIDE_INTERVAL_MS,
@@ -374,6 +438,9 @@ export default function decorate(block) {
           contentContainer.classList.add('carousel__item-content');
         }
 
+        // Prevent duplicate generated descriptions on re-decoration
+        contentContainer.querySelectorAll(':scope > .carousel__item-desc').forEach((el) => el.remove());
+
         const candidateTextNodes = [];
 
         columns.forEach((col) => {
@@ -438,7 +505,7 @@ export default function decorate(block) {
           }
         });
 
-        renderCtaElement(contentContainer, { ctaText, ctaLink });
+        renderCtaLink(contentContainer, { ctaText, ctaLink });
 
         if (contentContainer.children.length > 0) {
           if (contentContainer.parentElement !== slide) {
@@ -535,13 +602,19 @@ export default function decorate(block) {
     dotBtns = [...dots.querySelectorAll(':scope > .carousel__dot')];
 
     leftBtn.onclick = () => {
-      goToSlide(currentIndex - 1);
-      startTimer();
+      if (isMulti()) scrollMulti(-1);
+      else {
+        goToSlide(currentIndex - 1);
+        startTimer();
+      }
     };
 
     rightBtn.onclick = () => {
-      goToSlide(currentIndex + 1);
-      startTimer();
+      if (isMulti()) scrollMulti(1);
+      else {
+        goToSlide(currentIndex + 1);
+        startTimer();
+      }
     };
 
     dotBtns.forEach((dot, i) => {
@@ -563,12 +636,18 @@ export default function decorate(block) {
       block.setAttribute('tabindex', '0');
       block.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowLeft') {
-          goToSlide(currentIndex - 1);
-          startTimer();
+          if (isMulti()) scrollMulti(-1);
+          else {
+            goToSlide(currentIndex - 1);
+            startTimer();
+          }
         }
         if (e.key === 'ArrowRight') {
-          goToSlide(currentIndex + 1);
-          startTimer();
+          if (isMulti()) scrollMulti(1);
+          else {
+            goToSlide(currentIndex + 1);
+            startTimer();
+          }
         }
       });
 

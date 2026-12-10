@@ -21,13 +21,13 @@ function applyBlockBackground(block, bgValue, bgAssetUrl) {
   block.classList.remove(...BACKGROUND_VARIANTS.map((v) => `cards--bg-${v}`));
   block.classList.add(`cards--bg-${variant}`);
 
-  const existingBgEl = block.querySelector(':scope > .cards-bg-media');
+  const existingBgEl = block.querySelector(':scope > .cards__bg-media');
   if (bgAssetUrl) {
     const pic = createOptimizedPicture(bgAssetUrl, '', false, [{ width: '1440' }]);
     let bgMedia = existingBgEl;
     if (!bgMedia) {
       bgMedia = document.createElement('div');
-      bgMedia.className = 'cards-bg-media';
+      bgMedia.className = 'cards__bg-media';
       block.prepend(bgMedia);
     }
     bgMedia.replaceChildren(pic);
@@ -38,7 +38,7 @@ function applyBlockBackground(block, bgValue, bgAssetUrl) {
 
 function buildCardElement(row) {
   const li = document.createElement('li');
-  li.className = 'cards-card';
+  li.className = 'cards__card';
   moveInstrumentation(row, li);
 
   const cells = [...row.children];
@@ -57,14 +57,14 @@ function buildCardElement(row) {
   const ctaHref = cells[8]?.querySelector('a')?.getAttribute('href')?.trim()
     || cells[8]?.textContent.trim()
     || '';
-  const rawVariant = (cells[0]?.textContent.trim() || 'default').toLowerCase();
+  const rawVariant = (cells[9]?.textContent.trim() || cells[0]?.textContent.trim() || 'default').toLowerCase();
 
   const variant = CARD_VARIANTS.includes(rawVariant) ? rawVariant : 'default';
-  li.classList.add(`cards-card--${variant}`);
+  li.classList.add(`cards__card--${variant}`);
 
   if (cardBgUrl) {
     const bgWrap = document.createElement('div');
-    bgWrap.className = 'cards-card-bg';
+    bgWrap.className = 'cards__card-bg';
     const bgPic = createOptimizedPicture(cardBgUrl, '', false, [{ width: '750' }]);
     bgWrap.append(bgPic);
     li.append(bgWrap);
@@ -72,7 +72,7 @@ function buildCardElement(row) {
 
   if (variant !== 'text-only' && cardImgUrl) {
     const mediaWrap = document.createElement('div');
-    mediaWrap.className = 'cards-card-image';
+    mediaWrap.className = 'cards__card-image';
     const altText = cardImgEl?.getAttribute('alt') || categoryText || '';
     const pic = createOptimizedPicture(cardImgUrl, altText, false, [{ width: '750' }]);
     if (cardImgEl) {
@@ -83,11 +83,11 @@ function buildCardElement(row) {
   }
 
   const body = document.createElement('div');
-  body.className = 'cards-card-body';
+  body.className = 'cards__card-body';
 
   if (badgeText) {
     const badge = document.createElement('span');
-    badge.className = 'cards-card-badge';
+    badge.className = 'cards__card-badge';
     if (cells[2]) moveInstrumentation(cells[2], badge);
     badge.textContent = badgeText;
     body.append(badge);
@@ -95,7 +95,7 @@ function buildCardElement(row) {
 
   if (categoryText) {
     const category = document.createElement('p');
-    category.className = 'cards-card-category';
+    category.className = 'cards__card-category';
     if (cells[3]) moveInstrumentation(cells[3], category);
     category.textContent = categoryText;
     body.append(category);
@@ -103,7 +103,7 @@ function buildCardElement(row) {
 
   if (titleHtml) {
     const titleEl = document.createElement('div');
-    titleEl.className = 'cards-card-title';
+    titleEl.className = 'cards__card-title';
     if (cells[4]) moveInstrumentation(cells[4], titleEl);
     titleEl.innerHTML = titleHtml;
     body.append(titleEl);
@@ -111,7 +111,7 @@ function buildCardElement(row) {
 
   if (descHtml) {
     const descEl = document.createElement('div');
-    descEl.className = 'cards-card-description';
+    descEl.className = 'cards__card-description';
     if (cells[5]) moveInstrumentation(cells[5], descEl);
     descEl.innerHTML = descHtml;
     body.append(descEl);
@@ -119,14 +119,14 @@ function buildCardElement(row) {
 
   if (tagsText) {
     const tagList = document.createElement('ul');
-    tagList.className = 'cards-card-tags';
+    tagList.className = 'cards__card-tags';
     tagsText
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean)
       .forEach((tagLabel) => {
         const tagItem = document.createElement('li');
-        tagItem.className = 'cards-card-tag';
+        tagItem.className = 'cards__card-tag';
         tagItem.textContent = tagLabel;
         tagList.append(tagItem);
       });
@@ -134,9 +134,10 @@ function buildCardElement(row) {
       body.append(tagList);
     }
   }
+
   if (ctaText || ctaHref) {
     const ctaEl = document.createElement('a');
-    ctaEl.className = 'cards-card-cta button';
+    ctaEl.className = 'cards__card-cta button';
     if (cells[8]) moveInstrumentation(cells[8], ctaEl);
 
     if (ctaText) {
@@ -199,7 +200,7 @@ export default function decorate(block) {
     const fragment = document.createDocumentFragment();
 
     const ul = document.createElement('ul');
-    ul.className = 'cards-list';
+    ul.className = 'cards__list';
     cardRows.forEach((row) => {
       ul.append(buildCardElement(row));
     });

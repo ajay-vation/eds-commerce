@@ -1,0 +1,23 @@
+/* styles/icons.css */
+.icon.icon-action_arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--arrow-size, 42px);
+  height: var(--arrow-size, 42px);
+  flex-shrink: 0;
+  background-color: var(--arrow-color, var(--light-color));
+  transition: background-color 0.2s ease;
+  -webkit-mask: var(--arrow-mask, url("/icons/action_arrow.svg")) center / contain no-repeat;
+  mask: var(--arrow-mask, url("/icons/action_arrow.svg")) center / contain no-repeat;
+}
+
+.icon.icon-action_arrow > img,
+.icon.icon-action_arrow > svg {
+  display: none;
+}
+
+:is(a, button, [data-arrow-hover]):is(:hover, :focus-visible) .icon.icon-action_arrow,
+.icon.icon-action_arrow:is(:hover, :focus-visible) {
+  background-color: var(--arrow-hover, var(--arrow-color, var(--light-color)));
+}

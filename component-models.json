@@ -383,6 +383,13 @@
     "fields": [
       {
         "component": "text",
+        "valueType": "string",
+        "name": "class",
+        "value": "",
+        "label": "Class"
+      },
+      {
+        "component": "text",
         "valueType": "number",
         "name": "columns",
         "value": "",

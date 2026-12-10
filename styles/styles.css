@@ -9,6 +9,7 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
+@import "./icons.css";
 
 :root {
     /* brand & accent palette */
@@ -19,6 +20,12 @@
     --secondary-hover-color: #1e2640;
     --accent-color: #9b3fd1;
     --accent-subtle-color: #efe2f8;
+
+    /* brand & accent palette */
+    --linkedin-color: #0a66c2;
+    --youtube-color: #ff0033;
+    --facebook-color: #1877f2;
+    --instagram-color: #3F729B ;
 
     /* surface & neutral palette */
     --background-color: #fff;
@@ -386,9 +393,9 @@ main > .section[data-background="gradient"] {
 
 .carousel-wrapper:has(> .carousel--hero),
 .carousel-wrapper:has(.carousel--hero) {
-  width: 100%;
-  max-width: 100%;
-  padding: 0 !important;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 !important;
 }
 
 main > .section:first-of-type {
@@ -396,21 +403,21 @@ main > .section:first-of-type {
 }
 
 @media (width >= 900px) {
-  main > .section > div {
-    padding: 0 32px;
-  }
+    main > .section > div {
+        padding: 0 32px;
+    }
 
-  main > .section > div + div {
-    margin-top: 32px;
-  }
+    main > .section > div + div {
+        margin-top: 32px;
+    }
 
-  main > .section > div:first-child {
-    padding-top: 80px;
-  }
+    main > .section > div:first-child {
+        padding-top: 80px;
+    }
 
-  main > .section > div:last-child {
-    padding-bottom: 80px;
-  }
+    main > .section > div:last-child {
+        padding-bottom: 80px;
+    }
 }
 
 /* section metadata */

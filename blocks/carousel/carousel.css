@@ -159,7 +159,7 @@
     display: inline-block;
     padding: 0.75rem 2.5rem;
     background: #000;
-    color: #fff;
+    color: var(--light-color) !important;
     text-decoration: none;
     border-radius: 56px;
     font-weight: 500;
@@ -284,25 +284,43 @@
     justify-content: flex-end;
     gap: 12px;
 }
+
 .carousel--single .carousel__inner {
     height: 450px;
+    border-radius: 12px;
+    overflow: hidden;
 }
+
 .carousel--single .carousel__item-content {
     align-items: start;
     padding: 36px;
 }
+
+.carousel--single .carousel__item-cta:has(.icon-action_arrow) {
+    background-color: unset;
+    padding: 0;
+    --arrow-color: var(--light-color);
+}
+
+.carousel--single .carousel__item-cta:has(.icon-action_arrow):hover {
+    background: unset !important;
+}
+
 .carousel--single .carousel__item-desc {
     text-align: start;
 }
-.carousel--single .carousel__item-title, .carousel--single .carousel__item-desc{
-    color:var(--light-color);
+
+.carousel--single .carousel__item-title,
+.carousel--single .carousel__item-desc {
+    color: var(--light-color);
 }
-.carousel--single .carousel__item-title{
+
+.carousel--single .carousel__item-title {
     font-size: 3rem;
     font-weight: 400;
 }
 
-.carousel--single .carousel__item-desc{
+.carousel--single .carousel__item-desc {
     font-size: 1rem;
     font-weight: 400;
 }
@@ -319,6 +337,216 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+}
+
+/* Multi */
+.carousel--multi {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    row-gap: 1.5rem;
+    column-gap: 12px;
+    color: var(--light-color);
+}
+
+.carousel--multi .carousel__title {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 0 0 0 2rem;
+    text-align: center;
+    color: var(--light-color);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.carousel--multi .carousel__dots {
+    display: none;
+}
+
+.carousel--multi .carousel__inner {
+    flex: 0 0 100%;
+    width: 100%;
+    height: auto;
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding-left: max(2rem, calc((100% - 1320px) / 2 + 2rem));
+    padding-right: 2rem;
+    box-sizing: border-box;
+}
+
+.carousel--multi .carousel__inner::-webkit-scrollbar {
+    display: none;
+}
+
+.adobe-ue-edit .carousel--multi .carousel__inner {
+    height: auto;
+}
+
+.carousel--multi .carousel__item {
+    position: relative;
+    inset: auto;
+    flex: 0 0 calc((100% - 2.5rem) / 3.25);
+    min-width: 280px;
+    aspect-ratio: 3 / 4;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    scroll-snap-align: start;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.carousel--multi .carousel__item-image,
+.carousel--multi .carousel__item-image picture,
+.carousel--multi .carousel__item-image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.carousel--multi .carousel__item-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.82) 0%,
+        rgba(0, 0, 0, 0.25) 45%,
+        rgba(0, 0, 0, 0) 100%
+    );
+    pointer-events: none;
+}
+
+.carousel--multi .carousel__item-content {
+    position: absolute;
+    inset: auto 0 0 0;
+    top: auto;
+    left: 0;
+    transform: none;
+    align-items: flex-start;
+    justify-content: flex-end;
+    text-align: left;
+    padding: 1.5rem;
+    max-width: none;
+    z-index: 2;
+}
+
+.carousel--multi .carousel__item-title,
+.carousel--multi .carousel__item-content h2,
+.carousel--multi .carousel__item-content #drive-ai-first-outcomes {
+    margin: 0 0 0.5rem;
+    color: var(--light-color);
+    font-size: clamp(1.35rem, 2vw, 2rem);
+    font-weight: 400 !important;
+    line-height: 1.2;
+}
+
+.carousel--multi .carousel__item-desc {
+    margin: 0;
+    color: var(--light-color);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    max-width: none;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition:
+        max-height 0.35s ease,
+        opacity 0.3s ease,
+        margin-top 0.3s ease;
+}
+
+.carousel--multi .carousel__item:is(:hover, :focus-within) .carousel__item-desc {
+    margin-top: 0.5rem;
+    max-height: 8rem;
+    opacity: 0.92;
+}
+
+.carousel--multi .carousel__item-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 16px 0 0;
+    background: transparent;
+    color: var(--light-color) !important;
+    border-radius: 0;
+    font-size: 1rem;
+    border-radius: 0 !important;
+    width: 100%;
+    justify-content: space-between !important;
+    color:var(--primary-light-color) !important;
+}
+
+.carousel--multi .carousel__item-cta:hover {
+    background: transparent !important;
+}
+
+.carousel--multi .carousel__item-cta::after {
+    content: "";
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: var(--light-color);
+    mask: url("/icons/action_arrow.svg") center / contain no-repeat;
+    transition: transform 0.2s ease;
+}
+
+.carousel--multi > .carousel__control {
+    position: static;
+    transform: none;
+    padding: 0;
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    order: 2;
+}
+
+.carousel--multi .carousel__title {
+    order: 1;
+}
+
+.carousel--multi .carousel__inner {
+    order: 3;
+}
+
+@media (width <= 1024px) {
+    .carousel--multi .carousel__item {
+        flex: 0 0 calc((100% - 1.25rem) / 2.15);
+    }
+}
+
+@media (width <= 768px) {
+    .carousel--multi .carousel__title {
+        padding-left: 1.25rem;
+        font-size: 1.5rem;
+    }
+
+    .carousel--multi .carousel__inner {
+        height: auto;
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+        gap: 1rem;
+    }
+
+    .carousel--multi .carousel__item {
+        flex: 0 0 80%;
+        aspect-ratio: 4 / 5;
+    }
+
+    .carousel--multi .carousel__item-content {
+        padding: 1.25rem;
+    }
 }
 
 /* Mobile */
