@@ -9,13 +9,25 @@ function normalizeUrl(raw) {
 
 function resolveVariant(block) {
   const classList = [...block.classList].map((c) => c.toLowerCase());
-  const matched = VARIANTS.find((v) => classList.includes(v) || classList.includes(`section-header--${v}`));
+  const matched = VARIANTS.find(
+    (v) => classList.includes(v) || classList.includes(`section-header--${v}`),
+  );
   return matched || 'left';
 }
 
 export default function decorate(block) {
   const rows = [...block.children];
   if (!rows.length) return;
+
+  // Pass any custom class text from the last row directly onto block.classList
+  const lastRow = rows[rows.length - 1];
+  const lastCell = lastRow?.firstElementChild || lastRow;
+  const customClassText = lastCell?.textContent?.trim() || '';
+
+  if (rows.length > 1 && customClassText && !lastCell.querySelector('h1, h2, h3, h4, h5, h6, a, ul, ol')) {
+    customClassText.split(/\s+/).forEach((cls) => block.classList.add(cls));
+    rows.pop();
+  }
 
   const variant = resolveVariant(block);
   block.classList.add(variant, `section-header--${variant}`);
@@ -45,28 +57,29 @@ export default function decorate(block) {
       return;
     }
 
-    // Detect CTA link row (e.g. "google.com" or URL-like text)
     if (!ctaHref && /^(https?:\/\/|www\.|[\w-]+\.[a-z]{2,})(\/\S*)?$/i.test(text)) {
       ctaHref = normalizeUrl(text);
       return;
     }
 
-    // First short plain text before heading is treated as eyebrow/category
-    if (!headingEl && !eyebrowEl && cell.children.length === 1 && cell.firstElementChild?.tagName === 'P' && text.length <= 40) {
+    if (
+      !headingEl
+      && !eyebrowEl
+      && cell.children.length === 1
+      && cell.firstElementChild?.tagName === 'P'
+      && text.length <= 40
+    ) {
       eyebrowEl = cell.firstElementChild;
       return;
     }
 
-    // Remaining rich/paragraph content after heading becomes description
     if (headingEl) {
       descriptionNodes.push(...cell.childNodes);
     } else if (!ctaLabel) {
-      // Fallback if a short CTA label precedes link
       ctaLabel = text;
     }
   });
 
-  // If the last description/text item was actually the CTA label right before the URL
   if (ctaHref && !ctaLabel && descriptionNodes.length) {
     const last = descriptionNodes[descriptionNodes.length - 1];
     const lastText = (last.textContent || '').trim();

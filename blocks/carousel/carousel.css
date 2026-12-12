@@ -122,7 +122,7 @@
 
 .carousel__item-title {
     font-size: 78px;
-    font-weight: 700;
+    font-weight: var(--font-weight-medium);
     margin: 0 0 0.5rem;
     color: #000;
     line-height: 1.2;
@@ -134,17 +134,13 @@
 }
 
 .carousel__item-title strong {
-    font-weight: 700;
+    font-weight: var(--font-weight-medium);
     background: linear-gradient(180deg, #ff00bf 0%, #ff0004 100%);
     background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
 }
 
-.carousel__item-content #drive-ai-first-outcomes {
-    font-weight: 300 !important;
-    font-size: 72px;
-}
 
 .carousel__item-desc {
     font-size: 20px;
@@ -338,6 +334,125 @@
     align-items: center;
     justify-content: center;
 }
+[data-background="light"] .carousel--single .carousel__item {
+    transform: unset;
+    background-color: var(--dark-surface-color);
+    color: var(--dark-color);
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-rows: 1fr auto auto;
+    grid-template-areas:
+        "quote-mark description description"
+        "quote-mark avatar      title"
+        "quote-mark avatar      designation";
+    row-gap: 4px;
+    align-items: start;
+    padding: 36px;
+}
+
+/* Giant quotation mark spanning the entire left side */
+[data-background="light"] .carousel--single .carousel__item::before {
+    content: "“";
+    grid-area: quote-mark;
+    font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+    font-size: 700px;
+    line-height: 0.75;
+    color: var(--primary-color);
+    margin-right: 24px;
+    user-select: none;
+}
+
+/* Main testimonial description at the top of the right column */
+[data-background="light"]
+    .carousel--single
+    .carousel__item
+    .carousel__item-content
+    > .carousel__item-desc:last-of-type {
+    grid-area: description;
+    max-width: 100%;
+    margin: 0 0 28px 0;
+    align-self: end;
+}
+
+/* Avatar below the description on the right side */
+[data-background="light"]
+    .carousel--single
+    .carousel__item
+    .carousel__item-image {
+    grid-area: avatar;
+    position: relative;
+    inset: unset !important;
+    left: 0;
+    bottom: 0;
+    height: 72px;
+    width: 72px;
+    border-radius: 50%;
+    overflow: hidden;
+    align-self: center;
+    margin-right: 1rem;
+}
+
+[data-background="light"]
+    .carousel--single
+    .carousel__item
+    .carousel__item-content {
+    display: contents;
+}
+
+/* Title to the right of the avatar */
+[data-background="light"]
+    .carousel--single
+    .carousel__item
+    .carousel__item-title {
+    grid-area: title;
+    text-align: left;
+    font-size: 2.25rem;
+    margin: 0;
+    align-self: end;
+}
+
+/* Designation directly below the title */
+[data-background="light"]
+    .carousel--single
+    .carousel__item
+    .carousel__item-content
+    > .carousel__item-desc:first-of-type:not(:last-of-type) {
+    grid-area: designation;
+    font-size: 1rem;
+    opacity: 0.8;
+    margin: 0;
+    align-self: start;
+}
+
+/* Remove extra gap when avatar is missing */
+[data-background="light"]
+    .carousel--single
+    .carousel__item:not(:has(.carousel__item-image))
+    .carousel__item-title,
+[data-background="light"]
+    .carousel--single
+    .carousel__item:not(:has(.carousel__item-image))
+    .carousel__item-content
+    > .carousel__item-desc:first-of-type:not(:last-of-type) {
+    margin-left: -16px;
+}
+
+/* Remove bottom margin on description when all user details are missing */
+[data-background="light"]
+    .carousel--single
+    .carousel__item:not(:has(.carousel__item-image, .carousel__item-title))
+    .carousel__item-content
+    > .carousel__item-desc:only-of-type {
+    margin-bottom: 0;
+    align-self: center;
+}
+[data-background="light"] .carousel__dot {
+    background-color: var(--muted-color);
+}
+
+[data-background="light"] .carousel__dot--active {
+    background-color: var(--primary-light-color);
+}
 
 /* Multi */
 .carousel--multi {
@@ -465,7 +580,9 @@
         margin-top 0.3s ease;
 }
 
-.carousel--multi .carousel__item:is(:hover, :focus-within) .carousel__item-desc {
+.carousel--multi
+    .carousel__item:is(:hover, :focus-within)
+    .carousel__item-desc {
     margin-top: 0.5rem;
     max-height: 8rem;
     opacity: 0.92;
@@ -483,7 +600,7 @@
     border-radius: 0 !important;
     width: 100%;
     justify-content: space-between !important;
-    color:var(--primary-light-color) !important;
+    color: var(--primary-light-color) !important;
 }
 
 .carousel--multi .carousel__item-cta:hover {
@@ -520,13 +637,23 @@
     order: 3;
 }
 
-@media (width <= 1024px) {
+@media (width <= 900px) {
+    .carousel--single .carousel__inner {
+        height: 540px;
+    }
+    [data-background="light"] .carousel--single .carousel__item::before {
+        content: unset;
+    }
+    .carousel-wrapper {
+        width: unset;
+    }
     .carousel--multi .carousel__item {
         flex: 0 0 calc((100% - 1.25rem) / 2.15);
     }
-}
+    .carousel--multi {
+        row-gap: 0;
+    }
 
-@media (width <= 768px) {
     .carousel--multi .carousel__title {
         padding-left: 1.25rem;
         font-size: 1.5rem;

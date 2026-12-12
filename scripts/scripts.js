@@ -11,6 +11,22 @@ import {
   loadCSS,
 } from './aem.js';
 
+const THEME_STORAGE_KEY = 'site-theme';
+const ALLOWED_THEMES = new Set(['light', 'dark']);
+
+function getSavedTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved && ALLOWED_THEMES.has(saved) ? saved : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+function applySavedTheme(doc = document) {
+  doc.documentElement.setAttribute('data-theme', getSavedTheme());
+}
+
 /**
  * Moves all the attributes from a given elmenet to another given element.
  * @param {Element} from the element to copy attributes from
@@ -137,6 +153,7 @@ export function decorateMain(main) {
  */
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
+  applySavedTheme(doc);
   decorateTemplateAndTheme();
   const main = doc.querySelector('main');
   if (main) {

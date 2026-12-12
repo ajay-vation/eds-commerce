@@ -37,10 +37,10 @@
 
 .section-header .section-header-eyebrow {
     margin: 0;
-    font-size: clamp(1rem, 1rem, 2rem);
+    font-size: var(--body-font-size-xs);
     font-weight: 400;
     line-height: 1.15;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--sh-eyebrow);
 }
@@ -52,8 +52,8 @@
 
 .section-header .section-header-title {
     margin: 0;
-    font-size: clamp(3.35rem, 2.5vw, 2.125rem);
-    font-weight: 400;
+    font-size: 2rem;
+    font-weight: var(--font-weight-medium);
     line-height: 1.25;
     color: var(--sh-text);
 }
@@ -64,7 +64,7 @@
 }
 
 .section-header .section-header-description {
-    font-size: 1.3rem;
+    font-size: var(--heading-font-size-s);
     line-height: 1.6;
     color: var(--sh-muted);
 }
@@ -157,5 +157,8 @@
     .section-header.split .section-header-actions {
         flex: 0 0 auto;
         justify-content: flex-end;
+    }
+    .section-header .section-header-title {
+        font-size: 3.35rem;
     }
 }

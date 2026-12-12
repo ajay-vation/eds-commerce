@@ -9,10 +9,41 @@ const SUPPORTED_LOCALES = [
   { code: 'fr', label: 'Français' },
 ];
 
+const THEME_STORAGE_KEY = 'site-theme';
+const THEME_OPTIONS = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+const ALLOWED_THEMES = new Set(THEME_OPTIONS.map(({ value }) => value));
+
 const MEGA_MENU_IMAGE_MAP = {
   solutions: '/icons/mega-solutions.jpg',
   technology: '/icons/mega-technology.jpg',
 };
+
+function getSavedTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved && ALLOWED_THEMES.has(saved) ? saved : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+function applyTheme(theme) {
+  const nextTheme = ALLOWED_THEMES.has(theme) ? theme : 'light';
+  document.documentElement.setAttribute('data-theme', nextTheme);
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  } catch {
+    // ignore storage errors in restricted contexts
+  }
+
+  document.dispatchEvent(
+    new CustomEvent('eds:theme-change', { detail: { theme: nextTheme } }),
+  );
+}
 
 function getCurrentLocale(pathname = window.location.pathname) {
   const match = pathname.match(/^\/(fr)(?:\/|$)/i);
@@ -33,6 +64,67 @@ function getTargetPath(
   return `${localePath}${search}`;
 }
 
+function loadHeaderIcon(iconName, targetEl) {
+  const basePath = window.hlx?.codeBasePath || '';
+  fetch(`${basePath}/icons/${iconName}.svg`)
+    .then((resp) => (resp.ok ? resp.text() : ''))
+    .then((svgText) => {
+      if (svgText) {
+        // eslint-disable-next-line no-param-reassign
+        targetEl.innerHTML = svgText;
+      }
+    })
+    .catch(() => {
+      // Fallback if icon asset is unavailable
+    });
+}
+
+function createThemeToggle() {
+  const currentTheme = getSavedTheme();
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'theme-switcher';
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'theme-toggle';
+  button.setAttribute('role', 'switch');
+
+  const sunIcon = document.createElement('span');
+  sunIcon.className = 'icon icon-sun';
+  sunIcon.setAttribute('aria-hidden', 'true');
+
+  const moonIcon = document.createElement('span');
+  moonIcon.className = 'icon icon-moon';
+  moonIcon.setAttribute('aria-hidden', 'true');
+
+  loadHeaderIcon('sun', sunIcon);
+  loadHeaderIcon('moon', moonIcon);
+
+  const syncToggle = (theme) => {
+    const isDark = theme === 'dark';
+    button.setAttribute('aria-checked', String(isDark));
+    button.setAttribute(
+      'aria-label',
+      isDark ? 'Switch to light theme' : 'Switch to dark theme',
+    );
+    button.dataset.theme = theme;
+  };
+
+  syncToggle(currentTheme);
+  applyTheme(currentTheme);
+
+  button.addEventListener('click', () => {
+    const nextTheme = button.getAttribute('aria-checked') === 'true' ? 'light' : 'dark';
+    applyTheme(nextTheme);
+    syncToggle(nextTheme);
+  });
+
+  button.append(sunIcon, moonIcon);
+  wrapper.append(button);
+  return wrapper;
+}
+
 function createLanguageDropdown() {
   const currentLocale = getCurrentLocale();
 
@@ -45,16 +137,28 @@ function createLanguageDropdown() {
     .then((resp) => (resp.ok ? resp.text() : ''))
     .then((svgText) => {
       icon.innerHTML = svgText;
+      const svg = icon.querySelector('svg');
+      if (!svg) return;
+
+      svg.setAttribute('fill', 'currentColor');
+      svg.querySelectorAll('*').forEach((el) => {
+        if (el.getAttribute('fill') && el.getAttribute('fill') !== 'none') {
+          el.setAttribute('fill', 'currentColor');
+        }
+        if (el.getAttribute('fill') && el.getAttribute('fill') !== 'none') {
+          el.setAttribute('fill', 'currentColor');
+        }
+      });
     });
 
   wrapper.append(icon);
   const select = document.createElement('select');
   select.setAttribute('aria-label', 'Select language');
 
-  SUPPORTED_LOCALES.forEach(({ code, label }) => {
+  SUPPORTED_LOCALES.forEach(({ code }) => {
     const option = document.createElement('option');
     option.value = code;
-    option.textContent = label;
+    option.textContent = code;
     option.selected = code === currentLocale;
     select.append(option);
   });
@@ -94,7 +198,9 @@ function getListItemText(li) {
 }
 
 function hydrateMegaMenu(navSections) {
-  const topItems = navSections.querySelectorAll(':scope .default-content-wrapper > ul > li');
+  const topItems = navSections.querySelectorAll(
+    ':scope .default-content-wrapper > ul > li',
+  );
 
   topItems.forEach((li) => {
     const subUl = li.querySelector(':scope > ul');
@@ -107,10 +213,12 @@ function hydrateMegaMenu(navSections) {
     }
 
     // Look for a text-authored marker item like "image: /path/to/img.jpg" or "menu-image: key"
-    const markerLi = [...subUl.querySelectorAll(':scope > li')].find((childLi) => {
-      if (childLi.querySelector(':scope > ul')) return false;
-      return /^(image|menu-image)\s*:/i.test(getListItemText(childLi));
-    });
+    const markerLi = [...subUl.querySelectorAll(':scope > li')].find(
+      (childLi) => {
+        if (childLi.querySelector(':scope > ul')) return false;
+        return /^(image|menu-image)\s*:/i.test(getListItemText(childLi));
+      },
+    );
 
     if (!markerLi) return;
 
@@ -157,7 +265,9 @@ function closeOnEscape(e) {
     if (!nav) return;
     const navSections = nav.querySelector('.nav-sections');
     if (!navSections) return;
-    const navSectionExpanded = navSections.querySelector('[aria-expanded="true"]');
+    const navSectionExpanded = navSections.querySelector(
+      '[aria-expanded="true"]',
+    );
     if (navSectionExpanded && isDesktop.matches) {
       // eslint-disable-next-line no-use-before-define
       toggleAllNavSections(navSections);
@@ -175,7 +285,9 @@ function closeOnFocusLost(e) {
   if (!nav.contains(e.relatedTarget)) {
     const navSections = nav.querySelector('.nav-sections');
     if (!navSections) return;
-    const navSectionExpanded = navSections.querySelector('[aria-expanded="true"]');
+    const navSectionExpanded = navSections.querySelector(
+      '[aria-expanded="true"]',
+    );
     if (navSectionExpanded && isDesktop.matches) {
       // eslint-disable-next-line no-use-before-define
       toggleAllNavSections(navSections, false);
@@ -208,9 +320,11 @@ function focusNavSection() {
  */
 function toggleAllNavSections(sections, expanded = false) {
   if (!sections) return;
-  sections.querySelectorAll('.nav-sections .default-content-wrapper > ul > li').forEach((section) => {
-    section.setAttribute('aria-expanded', expanded);
-  });
+  sections
+    .querySelectorAll('.nav-sections .default-content-wrapper > ul > li')
+    .forEach((section) => {
+      section.setAttribute('aria-expanded', expanded);
+    });
 }
 
 /**
@@ -220,13 +334,21 @@ function toggleAllNavSections(sections, expanded = false) {
  * @param {*} forceExpanded Optional param to force nav expand behavior when not null
  */
 function toggleMenu(nav, navSections, forceExpanded = null) {
-  const expanded = forceExpanded !== null ? !forceExpanded : nav.getAttribute('aria-expanded') === 'true';
+  const expanded = forceExpanded !== null
+    ? !forceExpanded
+    : nav.getAttribute('aria-expanded') === 'true';
   const button = nav.querySelector('.nav-hamburger button');
-  document.body.style.overflowY = (expanded || isDesktop.matches) ? '' : 'hidden';
+  document.body.style.overflowY = expanded || isDesktop.matches ? '' : 'hidden';
   nav.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-  toggleAllNavSections(navSections, expanded || isDesktop.matches ? 'false' : 'true');
+  toggleAllNavSections(
+    navSections,
+    expanded || isDesktop.matches ? 'false' : 'true',
+  );
   if (button) {
-    button.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
+    button.setAttribute(
+      'aria-label',
+      expanded ? 'Open navigation' : 'Close navigation',
+    );
   }
 
   // enable nav dropdown keyboard accessibility
@@ -285,7 +407,7 @@ export default async function decorate(block) {
     navTools.className = 'nav-tools';
     nav.append(navTools);
   }
-  navTools.append(createLanguageDropdown());
+  navTools.append(createLanguageDropdown(), createThemeToggle());
 
   const navBrand = nav.querySelector('.nav-brand');
   const brandLink = navBrand?.querySelector('.button');
@@ -299,16 +421,21 @@ export default async function decorate(block) {
   if (navSections) {
     hydrateMegaMenu(navSections);
 
-    navSections.querySelectorAll(':scope .default-content-wrapper > ul > li').forEach((navSection) => {
-      if (navSection.querySelector('ul')) navSection.classList.add('nav-drop');
-      navSection.addEventListener('click', () => {
-        if (isDesktop.matches) {
-          const expanded = navSection.getAttribute('aria-expanded') === 'true';
-          toggleAllNavSections(navSections);
-          navSection.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-        }
+    navSections
+      .querySelectorAll(':scope .default-content-wrapper > ul > li')
+      .forEach((navSection) => {
+        if (navSection.querySelector('ul')) navSection.classList.add('nav-drop');
+        navSection.addEventListener('click', () => {
+          if (isDesktop.matches) {
+            const expanded = navSection.getAttribute('aria-expanded') === 'true';
+            toggleAllNavSections(navSections);
+            navSection.setAttribute(
+              'aria-expanded',
+              expanded ? 'false' : 'true',
+            );
+          }
+        });
       });
-    });
   }
 
   // hamburger for mobile

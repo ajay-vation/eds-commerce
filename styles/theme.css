@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Theme Tokens & Page/Section Theme Overrides (styles/theme.css)
+   ========================================================================== */
+
+:root {
+    /* 1. Brand & Accent Palette */
+    --primary-color: #731e9d;
+    --primary-hover-color: #5b0e84;
+    --primary-light-color: #cb6aff;
+    --secondary-color: #2b3556;
+    --secondary-hover-color: #1e2640;
+    --accent-color: #9b3fd1;
+    --accent-subtle-color: #efe2f8;
+
+    /* 2. Social Brand Palette */
+    --linkedin-color: #0a66c2;
+    --youtube-color: #ff0033;
+    --facebook-color: #1877f2;
+    --instagram-color: #3f729b;
+
+    /* 3. Surface & Neutral Palette */
+    --light-color: #fff;
+    --border-color: #e2e5ec;
+    --muted-color: #5a6270;
+    --dark-color: #505050;
+    --dark-surface-color: #131313;
+    --dark-elevated-color: #1c1c24;
+
+    /* 4. Semantic Status Palette */
+    --success-color: #198754;
+    --success-bg-color: #eaf7f0;
+    --warning-color: #b45309;
+    --warning-bg-color: #fef3c7;
+    --error-color: #c92a2a;
+    --error-bg-color: #fdeaea;
+    --info-color: #1d4ed8;
+    --info-bg-color: #e8efff;
+
+    /* 5. Gradients */
+    --radial-gradient-background: radial-gradient(
+        circle at center,
+        #242e4c,
+        #000
+    );
+    --gradient-background: linear-gradient(
+        135deg,
+        #131313 0%,
+        #2b3556 55%,
+        var(--primary-color) 100%
+    );
+
+    /* 6. Active Semantic Surface & Content Tokens (Default = Light) */
+    --background-color: #fff;
+    --surface-color: #fff;
+    --surface-elevated-color: #f8f8f8;
+    --text-color: #131313;
+    --on-dark-text-color: #fff;
+    --on-dark-muted-color: #d6dbe8;
+    --link-color: var(--primary-color);
+    --link-hover-color: var(--primary-hover-color);
+
+    /* Component-level semantic tokens */
+    --theme-border-color: var(--border-color);
+    --theme-muted-color: var(--muted-color);
+    --theme-badge-bg: rgb(115 30 157 / 12%);
+    --theme-badge-text: var(--primary-color);
+    --theme-button-primary-bg: var(--primary-color);
+    --theme-button-primary-hover-bg: var(--primary-hover-color);
+    --theme-button-primary-text: #fff;
+    --theme-button-secondary-border: var(--primary-color);
+    --theme-button-secondary-text: var(--primary-color);
+    --theme-button-secondary-hover-bg: var(--light-color);
+
+    /* 7. Shared Shape Tokens */
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-pill: 2.4em;
+}
+
+/* Light Theme (Page-level or Section-level) */
+:is(
+    html[data-theme="light"],
+    main > .section.light,
+    main > .section.highlight,
+    main > .section[data-background="light"],
+    main > .section[data-theme="light"],
+    .theme-light
+) {
+    --background-color: #fff;
+    --surface-color: #fff;
+    --surface-elevated-color: var(--light-color);
+    --text-color: #131313;
+    --theme-muted-color: #5a6270;
+    --theme-border-color: #e2e5ec;
+    --link-color: var(--primary-color);
+    --link-hover-color: var(--primary-hover-color);
+    --theme-badge-bg: rgb(115 30 157 / 12%);
+    --theme-badge-text: var(--primary-color);
+    --theme-button-primary-bg: var(--primary-color);
+    --theme-button-primary-hover-bg: var(--primary-hover-color);
+    --theme-button-primary-text: #fff;
+    --theme-button-secondary-border: var(--primary-color);
+    --theme-button-secondary-text: var(--primary-color);
+    --theme-button-secondary-hover-bg: var(--light-color);
+}
+
+main > .section.light,
+main > .section.highlight,
+main > .section[data-background="light"],
+main > .section[data-theme="light"] {
+    --background-color: var(--light-color);
+
+    background: var(--background-color);
+    color: var(--text-color);
+}
+
+/* Dark Theme (Page-level or Section-level) */
+:is(
+    html[data-theme="dark"],
+    main > .section.dark,
+    main > .section[data-background="dark"],
+    main > .section[data-theme="dark"],
+    .theme-dark
+) {
+    --background-color: var(--dark-surface-color);
+    --surface-color: var(--dark-elevated-color);
+    --surface-elevated-color: #242430;
+    --text-color: var(--on-dark-text-color);
+    --theme-muted-color: var(--on-dark-muted-color);
+    --theme-border-color: rgb(255 255 255 / 16%);
+    --link-color: var(--primary-light-color);
+    --link-hover-color: #fff;
+    --theme-badge-bg: rgb(203 106 255 / 18%);
+    --theme-badge-text: var(--primary-light-color);
+    --theme-button-primary-bg: var(--accent-color);
+    --theme-button-primary-hover-bg: var(--primary-light-color);
+    --theme-button-primary-text: #fff;
+    --theme-button-secondary-border: var(--primary-light-color);
+    --theme-button-secondary-text: var(--primary-light-color);
+    --theme-button-secondary-hover-bg: rgb(255 255 255 / 8%);
+}
+
+main > .section.dark,
+main > .section[data-background="dark"],
+main > .section[data-theme="dark"] {
+    background: var(--background-color);
+    color: var(--text-color);
+}
+
+/* Gradient Theme (Page-level or Section-level) */
+:is(
+    html[data-theme="gradient"],
+    main > .section.gradient,
+    main > .section[data-background="gradient"],
+    main > .section[data-theme="gradient"],
+    .theme-gradient
+) {
+    --background-color: #131313;
+    --surface-color: rgb(28 28 36 / 82%);
+    --surface-elevated-color: rgb(43 53 86 / 75%);
+    --text-color: var(--on-dark-text-color);
+    --theme-muted-color: var(--on-dark-muted-color);
+    --theme-border-color: rgb(255 255 255 / 18%);
+    --link-color: var(--primary-light-color);
+    --link-hover-color: #fff;
+    --theme-badge-bg: rgb(255 255 255 / 14%);
+    --theme-badge-text: #fff;
+    --theme-button-primary-bg: var(--primary-color);
+    --theme-button-primary-hover-bg: var(--primary-hover-color);
+    --theme-button-primary-text: #fff;
+    --theme-button-secondary-border: #fff;
+    --theme-button-secondary-text: #fff;
+    --theme-button-secondary-hover-bg: rgb(255 255 255 / 12%);
+}
+
+html[data-theme="gradient"] body,
+main > .section.gradient,
+main > .section[data-background="gradient"],
+main > .section[data-theme="gradient"] {
+    background: var(--radial-gradient-background);
+    color: var(--text-color);
+}
+
+main > .section.brand,
+main > .section[data-theme="brand"] {
+    background: var(--background-color);
+    color: var(--text-color);
+}

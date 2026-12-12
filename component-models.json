@@ -517,6 +517,12 @@
             "value": "split"
           }
         ]
+      },
+      {
+        "component": "text",
+        "name": "classes_custom",
+        "label": "Custom CSS Class(es)",
+        "valueType": "string"
       }
     ]
   },

@@ -1,0 +1,120 @@
+/*digital-platforms Start*/
+.digital-platforms h1 {
+    margin: 0;
+    font-size: var(--heading-font-size-xxl);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.25;
+    letter-spacing: 1.5;
+    font-size: 32px;
+    margin-bottom: 1rem;
+}
+.digital-platforms h1 strong {
+    font-weight: 700;
+}
+.digital-platforms .columns-multi-img-col {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3rem;
+}
+
+.digital-platforms .columns-multi-img-col > * {
+    flex: 0 0 auto; /* set your desired width */
+    width: auto;
+    height: 48px; /* set your desired height */
+}
+.digital-platforms .columns-multi-img-col img {
+    height: 48px;
+    width: auto;
+}
+
+/*digital-platforms Start*/
+.credentials .columns-multi-img-col {
+    display: inline-flex;
+    gap: 56px;
+    align-items: center;
+}
+
+/*supercharging Start*/
+.supercharging .columns-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+}
+
+.supercharging .columns-row .columns-col {
+    grid-column: span 2;
+    background-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
+    border: 1px solid var(--primary-color);
+    border-radius: 8px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    gap: 1rem;
+    min-height: 472px;
+}
+
+.supercharging .columns-row .columns-col h1 {
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--primary-light-color);
+}
+
+.supercharging .columns-row .columns-col p {
+    font-size: 16px;
+    opacity: 0.8;
+
+}
+.supercharging .columns-row .columns-col p:has(picture){
+    justify-content: center;
+    display: flex;
+}
+
+.supercharging .columns-row .columns-col img {
+    height: 300px;
+    width: auto;
+   
+}
+
+/*Workfront */
+.wpc-highlights .columns-row{
+    border-top: 1px solid grey;
+    border-bottom: 1px solid grey;
+    
+}
+.wpc-highlights .columns-row .columns-col{
+  padding: 24px 0;
+}
+.wpc-highlights .columns-row .columns-col p:first-child{
+    text-transform: uppercase;
+    font-size: var(--body-font-size-xs);
+    letter-spacing: 0.08rem;
+}
+.wpc-highlights .columns-row .columns-col h1{
+    margin-bottom: 0.5rem;
+}
+.wpc-highlights .columns-row div:last-child{
+    border-left: 1px solid grey;
+    padding-left: 24px;
+}
+
+@media (width <= 900px) {
+    .supercharging .columns-row {
+        grid-template-columns: unset;
+    }
+    .credentials .columns-multi-img-col {
+        gap: 8px;
+    }
+}
+
+@media (width >= 900px) {
+    .supercharging .columns-row {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .digital-platforms h1 {
+        font-size: var(--heading-font-size-display);
+    }
+    .digital-platforms p {
+        font-size: var(--heading-font-size-s);
+    }
+}

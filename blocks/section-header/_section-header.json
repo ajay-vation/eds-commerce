@@ -61,6 +61,12 @@
             { "name": "Center", "value": "center" },
             { "name": "Split (Content Left, CTA Right)", "value": "split" }
           ]
+        },
+        {
+          "component": "text",
+          "name": "classes_custom",
+          "label": "Custom CSS Class(es)",
+          "valueType": "string"
         }
       ]
     }
