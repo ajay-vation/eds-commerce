@@ -618,6 +618,18 @@
       },
       {
         "component": "text",
+        "name": "ctaText",
+        "label": "CTA Text",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "ctaLink",
+        "label": "CTA Link",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
         "name": "classes_custom",
         "label": "Custom CSS Class(es)",
         "valueType": "string"

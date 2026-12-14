@@ -4,6 +4,11 @@ function getElementText(el) {
   return el?.textContent?.trim() || '';
 }
 
+function isValidHref(href) {
+  const cleaned = (href || '').trim();
+  return Boolean(cleaned) && cleaned !== '#' && !/\/default\/?$/i.test(cleaned);
+}
+
 function extractBioAndAction(el) {
   if (!el) return { bioHtml: '', actionLink: null };
 
@@ -16,7 +21,7 @@ function extractBioAndAction(el) {
   if (trailingLink) {
     const href = trailingLink.getAttribute('href')?.trim();
     const label = trailingLink.textContent?.trim();
-    if (href && href !== '#' && !/\/default\/?$/i.test(href)) {
+    if (isValidHref(href)) {
       actionLink = {
         href,
         label: label || href,
@@ -70,7 +75,7 @@ function resolveFieldCell(row, propNames) {
   const propTarget = names.reduce((found, name) => {
     if (found) return found;
     if (row.getAttribute('data-aue-prop') === name) {
-      return row.querySelector('div, p, picture, img') || row;
+      return row.querySelector('div, p, picture, img, a') || row;
     }
     return row.querySelector(`[data-aue-prop="${name}"]`) || null;
   }, null);
@@ -86,6 +91,13 @@ function resolveFieldCell(row, propNames) {
     || row.firstElementChild
     || row
   );
+}
+
+function extractLinkHref(cell) {
+  if (!cell) return '';
+  const anchor = cell.querySelector('a[href]');
+  if (anchor) return anchor.getAttribute('href')?.trim() || '';
+  return getElementText(cell);
 }
 
 function parseTags(raw) {
@@ -138,6 +150,8 @@ export default function decorate(block) {
     ['classes_custom', 'customClasses'],
     8,
   );
+  const ctaTextRow = findRowByProp(rowsOnly, ['ctaText'], 9);
+  const ctaLinkRow = findRowByProp(rowsOnly, ['ctaLink'], 10);
 
   const eyebrowCell = resolveFieldCell(eyebrowRow, ['eyebrow']);
   const nameCell = resolveFieldCell(nameRow, ['personaName', 'name']);
@@ -155,6 +169,8 @@ export default function decorate(block) {
     'classes_custom',
     'customClasses',
   ]);
+  const ctaTextCell = resolveFieldCell(ctaTextRow, ['ctaText']);
+  const ctaLinkCell = resolveFieldCell(ctaLinkRow, ['ctaLink']);
 
   const customClasses = getElementText(customClassesCell);
   if (
@@ -173,6 +189,12 @@ export default function decorate(block) {
   const classOf = getElementText(classOfCell);
   const championDescription = getElementText(championDescCell);
   const tags = parseTags(getElementText(tagsCell));
+
+  const ctaText = getElementText(ctaTextCell);
+  const ctaLink = extractLinkHref(ctaLinkCell);
+  const resolvedCta = isValidHref(ctaLink)
+    ? { href: ctaLink, label: ctaText || ctaLink }
+    : actionLink;
 
   fieldEntries.forEach(({ row, cells }) => {
     row.classList.add(
@@ -203,7 +225,7 @@ export default function decorate(block) {
   if (classOf) {
     const classBadge = document.createElement('span');
     classBadge.className = `${BLOCK_CLASS}__class-badge`;
-    classBadge.textContent = classOf;
+    classBadge.textContent = `Class of ${classOf}`;
     mediaWrap.append(classBadge);
   }
 
@@ -261,13 +283,6 @@ export default function decorate(block) {
     const bodyWrap = document.createElement('div');
     bodyWrap.className = `${BLOCK_CLASS}__body`;
 
-    if (summaryText) {
-      const summaryEl = document.createElement('p');
-      summaryEl.className = `${BLOCK_CLASS}__summary`;
-      summaryEl.textContent = summaryText;
-      bodyWrap.append(summaryEl);
-    }
-
     if (bioHtml && bioHtml.replace(/<[^>]+>/g, '').trim() !== summaryText) {
       const bioEl = document.createElement('div');
       bioEl.className = `${BLOCK_CLASS}__bio`;
@@ -275,10 +290,17 @@ export default function decorate(block) {
       bodyWrap.append(bioEl);
     }
 
+    if (summaryText) {
+      const summaryEl = document.createElement('p');
+      summaryEl.className = `${BLOCK_CLASS}__summary`;
+      summaryEl.textContent = summaryText;
+      bodyWrap.append(summaryEl);
+    }
+
     content.append(bodyWrap);
   }
 
-  if (tags.length || actionLink) {
+  if (tags.length || resolvedCta) {
     const footer = document.createElement('div');
     footer.className = `${BLOCK_CLASS}__footer`;
 
@@ -295,14 +317,15 @@ export default function decorate(block) {
       footer.append(tagsList);
     }
 
-    if (actionLink) {
+    if (resolvedCta) {
       const cta = document.createElement('a');
-      cta.href = actionLink.href;
+      cta.href = resolvedCta.href;
       cta.className = `${BLOCK_CLASS}__cta`;
+      cta.style.whiteSpace = 'nowrap';
 
       const labelSpan = document.createElement('span');
       labelSpan.className = `${BLOCK_CLASS}__cta-label`;
-      labelSpan.textContent = actionLink.label;
+      labelSpan.textContent = resolvedCta.label;
 
       const iconCircle = document.createElement('span');
       iconCircle.className = `${BLOCK_CLASS}__cta-icon`;
