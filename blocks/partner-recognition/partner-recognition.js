@@ -16,30 +16,47 @@ function getCellHref(cell) {
   return normalizeUrl(getCellText(cell));
 }
 
+function isEditorItemRow(row) {
+  const model = row.getAttribute('data-aue-model') || '';
+  return model === 'partner-recognition-stat-item'
+    || model === 'partner-recognition-logo-item'
+    || Boolean(row.getAttribute('data-aue-resource'));
+}
+
 export default function decorate(block) {
-  const rows = [...block.children];
-  if (!rows.length) return;
+  const existingInner = block.querySelector(':scope > .partner-recognition-inner');
+  const sourceRows = existingInner
+    ? [...existingInner.querySelectorAll(':scope > [data-pr-source-row="true"]')]
+    : [...block.children];
+
+  if (!sourceRows.length) return;
 
   const blockRows = [];
   const statItems = [];
   const logoItems = [];
 
-  rows.forEach((row) => {
+  sourceRows.forEach((row) => {
+    row.setAttribute('data-pr-source-row', 'true');
     const cells = [...row.children];
-    if (cells.length === 1) {
-      blockRows.push(cells[0]);
+    const hasMedia = Boolean(row.querySelector('picture, img'));
+    const model = row.getAttribute('data-aue-model') || '';
+
+    if (hasMedia || model === 'partner-recognition-logo-item') {
+      logoItems.push({ row, cells });
       return;
     }
 
-    const hasMedia = Boolean(row.querySelector('picture, img'));
-    if (hasMedia) {
-      logoItems.push(cells);
-    } else if (cells.some((c) => getCellText(c))) {
-      statItems.push(cells);
+    if (model === 'partner-recognition-stat-item' || (cells.length >= 2 && isEditorItemRow(row))) {
+      statItems.push({ row, cells });
+      return;
+    }
+
+    if (cells.length === 1) {
+      blockRows.push(cells[0]);
     }
   });
 
-  // Extract optional custom CSS classes from the last block-level row
+  // Extract optional custom CSS classes from trailing single-cell row if present
   const lastBlockCell = blockRows[blockRows.length - 1];
   const lastText = getCellText(lastBlockCell);
   if (
@@ -61,42 +78,47 @@ export default function decorate(block) {
   const inner = document.createElement('div');
   inner.className = 'partner-recognition-inner';
 
-  // 1. Dynamic Stats Strip
+  // 1. Dynamic Stats Strip (keeps original row node & data-aue-* attributes)
   if (statItems.length) {
     const statsGrid = document.createElement('div');
     statsGrid.className = 'partner-recognition-stats';
     statsGrid.style.setProperty('--stat-count', String(statItems.length));
 
-    statItems.forEach(([statEyebrowCell, statValueCell, statDescCell]) => {
-      const card = document.createElement('div');
-      card.className = 'partner-recognition-stat';
-
+    statItems.forEach(({ row, cells }) => {
+      const [statEyebrowCell, statValueCell, statDescCell] = cells;
       const sEyebrow = getCellText(statEyebrowCell);
       const sValue = getCellText(statValueCell);
       const sDesc = getCellText(statDescCell);
 
-      if (sEyebrow) {
-        const el = document.createElement('p');
-        el.className = 'partner-recognition-stat-eyebrow';
-        el.textContent = sEyebrow;
-        card.append(el);
-      }
+      row.classList.add('partner-recognition-stat');
+      cells.forEach((c) => { c.style.display = 'none'; });
 
-      if (sValue) {
-        const el = document.createElement('p');
-        el.className = 'partner-recognition-stat-value';
-        el.textContent = sValue;
-        card.append(el);
+      let cardContent = row.querySelector(':scope > .partner-recognition-stat-body');
+      if (!cardContent) {
+        cardContent = document.createElement('div');
+        cardContent.className = 'partner-recognition-stat-body';
+        row.append(cardContent);
       }
+      cardContent.replaceChildren();
+
+      const eyebrowEl = document.createElement('p');
+      eyebrowEl.className = 'partner-recognition-stat-eyebrow';
+      eyebrowEl.textContent = sEyebrow || 'Stat Label';
+      cardContent.append(eyebrowEl);
+
+      const valueEl = document.createElement('p');
+      valueEl.className = 'partner-recognition-stat-value';
+      valueEl.textContent = sValue || '0';
+      cardContent.append(valueEl);
 
       if (sDesc) {
-        const el = document.createElement('p');
-        el.className = 'partner-recognition-stat-desc';
-        el.textContent = sDesc;
-        card.append(el);
+        const descEl = document.createElement('p');
+        descEl.className = 'partner-recognition-stat-desc';
+        descEl.textContent = sDesc;
+        cardContent.append(descEl);
       }
 
-      statsGrid.append(card);
+      statsGrid.append(row);
     });
 
     inner.append(statsGrid);
@@ -141,40 +163,55 @@ export default function decorate(block) {
     inner.append(headerRow);
   }
 
-  // 3. Bottom Partner Logos Strip (Default / Highlight)
+  // 3. Bottom Partner Logos Strip (keeps original row node & data-aue-* attributes)
   if (logoItems.length) {
-    const logoList = document.createElement('ul');
+    const logoList = document.createElement('div');
     logoList.className = 'partner-recognition-logos';
 
-    logoItems.forEach(([mediaCell, altCell, linkCell, styleCell]) => {
+    logoItems.forEach(({ row, cells }) => {
+      const [mediaCell, altCell, linkCell, styleCell] = cells;
       const picture = mediaCell?.querySelector('picture, img');
-      if (!picture) return;
-
       const altText = getCellText(altCell);
-      const img = picture.tagName === 'IMG' ? picture : picture.querySelector('img');
-      if (img && altText) img.alt = altText;
-
       const rawStyle = getCellText(styleCell).toLowerCase();
       const logoStyle = rawStyle === 'highlight' ? 'highlight' : 'default';
 
-      const li = document.createElement('li');
-      li.className = `partner-recognition-logo-item partner-recognition-logo-item--${logoStyle}`;
+      row.className = `partner-recognition-logo-item partner-recognition-logo-item--${logoStyle}`;
+      cells.forEach((c) => { c.style.display = 'none'; });
 
-      const href = getCellHref(linkCell);
-      if (href) {
-        const a = document.createElement('a');
-        a.href = href;
-        if (/^https?:\/\//i.test(href) && !href.startsWith(window.location.origin)) {
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
+      let logoBody = row.querySelector(':scope > .partner-recognition-logo-body');
+      if (!logoBody) {
+        logoBody = document.createElement('div');
+        logoBody.className = 'partner-recognition-logo-body';
+        row.append(logoBody);
+      }
+      logoBody.replaceChildren();
+
+      if (picture) {
+        const clonedMedia = picture.cloneNode(true);
+        const img = clonedMedia.tagName === 'IMG' ? clonedMedia : clonedMedia.querySelector('img');
+        if (img && altText) img.alt = altText;
+
+        const href = getCellHref(linkCell);
+        if (href) {
+          const a = document.createElement('a');
+          a.href = href;
+          if (/^https?:\/\//i.test(href) && !href.startsWith(window.location.origin)) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+          a.append(clonedMedia);
+          logoBody.append(a);
+        } else {
+          logoBody.append(clonedMedia);
         }
-        a.append(picture);
-        li.append(a);
       } else {
-        li.append(picture);
+        const placeholder = document.createElement('span');
+        placeholder.className = 'partner-recognition-logo-placeholder';
+        placeholder.textContent = altText || 'Partner Logo';
+        logoBody.append(placeholder);
       }
 
-      logoList.append(li);
+      logoList.append(row);
     });
 
     inner.append(logoList);
