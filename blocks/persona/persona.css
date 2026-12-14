@@ -136,8 +136,10 @@
   border-radius: 999px;
 }
 
-.persona .persona__source-row--hidden,
-.persona .persona__cell--hidden,
+.persona.persona-champion .persona__inner {
+  border-color: var(--accent-color);
+}
+
 .persona .persona__sources {
   display: none;
 }
