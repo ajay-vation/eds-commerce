@@ -1,6 +1,16 @@
+const BLOCK_CLASS = 'partner-recognition';
+
+function isLikelyUrlOrPath(raw) {
+  const value = (raw || '').trim();
+  if (!value) return false;
+  if (/^(default|highlight)$/i.test(value)) return false;
+  if (/^(https?:\/\/|\/|#|mailto:|tel:)/i.test(value)) return true;
+  return /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(value);
+}
+
 function normalizeUrl(raw) {
   const value = (raw || '').trim();
-  if (!value) return '';
+  if (!value || !isLikelyUrlOrPath(value)) return '';
   if (/^(https?:\/\/|\/|#|mailto:|tel:)/i.test(value)) return value;
   return `https://${value}`;
 }
@@ -11,20 +21,37 @@ function getCellText(cell) {
 
 function getCellHref(cell) {
   if (!cell) return '';
-  const anchor = cell.querySelector('a');
-  if (anchor) return anchor.getAttribute('href') || '';
+  const anchor = cell.querySelector('a[href]');
+  if (anchor) {
+    const href = anchor.getAttribute('href')?.trim() || '';
+    if (!href || href === '#' || /\/default\/?$/i.test(href)) return '';
+    return href;
+  }
   return normalizeUrl(getCellText(cell));
 }
 
-function isEditorItemRow(row) {
-  const model = row.getAttribute('data-aue-model') || '';
-  return model === 'partner-recognition-stat-item'
-    || model === 'partner-recognition-logo-item'
-    || Boolean(row.getAttribute('data-aue-resource'));
+function resolveLogoCells(cells) {
+  const mediaCell = cells.find((c) => c.querySelector('picture, img')) || cells[0];
+  const remainingCells = cells.filter((c) => c !== mediaCell);
+
+  const linkCell = remainingCells.find((c) => Boolean(getCellHref(c)));
+  const styleCell = remainingCells.find(
+    (c) => c !== linkCell && /^(default|highlight)$/i.test(getCellText(c)),
+  );
+  const altCell = remainingCells.find((c) => c !== linkCell && c !== styleCell);
+
+  return {
+    mediaCell,
+    altCell,
+    linkCell,
+    styleCell,
+  };
 }
 
 export default function decorate(block) {
-  const existingInner = block.querySelector(':scope > .partner-recognition-inner');
+  block.classList.add(BLOCK_CLASS);
+
+  const existingInner = block.querySelector(`:scope > .${BLOCK_CLASS}__inner`);
   const sourceRows = existingInner
     ? [...existingInner.querySelectorAll(':scope > [data-pr-source-row="true"]')]
     : [...block.children];
@@ -37,7 +64,10 @@ export default function decorate(block) {
 
   sourceRows.forEach((row) => {
     row.setAttribute('data-pr-source-row', 'true');
-    const cells = [...row.children];
+    const cells = [...row.children].filter(
+      (c) => !c.classList.contains(`${BLOCK_CLASS}__stat-body`)
+        && !c.classList.contains(`${BLOCK_CLASS}__logo-body`),
+    );
     const hasMedia = Boolean(row.querySelector('picture, img'));
     const model = row.getAttribute('data-aue-model') || '';
 
@@ -46,7 +76,8 @@ export default function decorate(block) {
       return;
     }
 
-    if (model === 'partner-recognition-stat-item' || (cells.length >= 2 && isEditorItemRow(row))) {
+    // Match stat items in both UE and view mode: explicit model OR multi-cell row without media
+    if (model === 'partner-recognition-stat-item' || cells.length >= 2) {
       statItems.push({ row, cells });
       return;
     }
@@ -76,12 +107,12 @@ export default function decorate(block) {
   const ctaHref = getCellHref(ctaLinkCell);
 
   const inner = document.createElement('div');
-  inner.className = 'partner-recognition-inner';
+  inner.className = `${BLOCK_CLASS}__inner`;
 
   // 1. Dynamic Stats Strip (keeps original row node & data-aue-* attributes)
   if (statItems.length) {
     const statsGrid = document.createElement('div');
-    statsGrid.className = 'partner-recognition-stats';
+    statsGrid.className = `${BLOCK_CLASS}__stats`;
     statsGrid.style.setProperty('--stat-count', String(statItems.length));
 
     statItems.forEach(({ row, cells }) => {
@@ -90,30 +121,33 @@ export default function decorate(block) {
       const sValue = getCellText(statValueCell);
       const sDesc = getCellText(statDescCell);
 
-      row.classList.add('partner-recognition-stat');
-      cells.forEach((c) => { c.style.display = 'none'; });
+      row.classList.add(`${BLOCK_CLASS}__stat`);
+      cells.forEach((c) => {
+        c.classList.add(`${BLOCK_CLASS}__cell`, `${BLOCK_CLASS}__cell--hidden`);
+        c.style.display = 'none';
+      });
 
-      let cardContent = row.querySelector(':scope > .partner-recognition-stat-body');
+      let cardContent = row.querySelector(`:scope > .${BLOCK_CLASS}__stat-body`);
       if (!cardContent) {
         cardContent = document.createElement('div');
-        cardContent.className = 'partner-recognition-stat-body';
+        cardContent.className = `${BLOCK_CLASS}__stat-body`;
         row.append(cardContent);
       }
       cardContent.replaceChildren();
 
       const eyebrowEl = document.createElement('p');
-      eyebrowEl.className = 'partner-recognition-stat-eyebrow';
+      eyebrowEl.className = `${BLOCK_CLASS}__stat-eyebrow`;
       eyebrowEl.textContent = sEyebrow || 'Stat Label';
       cardContent.append(eyebrowEl);
 
       const valueEl = document.createElement('p');
-      valueEl.className = 'partner-recognition-stat-value';
+      valueEl.className = `${BLOCK_CLASS}__stat-value`;
       valueEl.textContent = sValue || '0';
       cardContent.append(valueEl);
 
       if (sDesc) {
         const descEl = document.createElement('p');
-        descEl.className = 'partner-recognition-stat-desc';
+        descEl.className = `${BLOCK_CLASS}__stat-desc`;
         descEl.textContent = sDesc;
         cardContent.append(descEl);
       }
@@ -127,21 +161,21 @@ export default function decorate(block) {
   // 2. Middle Split Header
   if (eyebrow || title || ctaHref || ctaLabel) {
     const headerRow = document.createElement('div');
-    headerRow.className = 'partner-recognition-header';
+    headerRow.className = `${BLOCK_CLASS}__header`;
 
     const headerLeft = document.createElement('div');
-    headerLeft.className = 'partner-recognition-header-content';
+    headerLeft.className = `${BLOCK_CLASS}__header-content`;
 
     if (eyebrow) {
       const eyebrowEl = document.createElement('p');
-      eyebrowEl.className = 'partner-recognition-eyebrow';
+      eyebrowEl.className = `${BLOCK_CLASS}__eyebrow`;
       eyebrowEl.textContent = eyebrow;
       headerLeft.append(eyebrowEl);
     }
 
     if (title) {
       const heading = document.createElement('h2');
-      heading.className = 'partner-recognition-title';
+      heading.className = `${BLOCK_CLASS}__title`;
       heading.textContent = title;
       headerLeft.append(heading);
     }
@@ -150,8 +184,8 @@ export default function decorate(block) {
 
     if (ctaHref || ctaLabel) {
       const link = document.createElement('a');
-      link.href = normalizeUrl(ctaHref) || '#';
-      link.className = 'partner-recognition-cta';
+      link.href = ctaHref || '#';
+      link.className = `${BLOCK_CLASS}__cta`;
       link.textContent = ctaLabel || ctaHref;
       if (/^https?:\/\//i.test(link.href) && !link.href.startsWith(window.location.origin)) {
         link.target = '_blank';
@@ -166,22 +200,30 @@ export default function decorate(block) {
   // 3. Bottom Partner Logos Strip (keeps original row node & data-aue-* attributes)
   if (logoItems.length) {
     const logoList = document.createElement('div');
-    logoList.className = 'partner-recognition-logos';
+    logoList.className = `${BLOCK_CLASS}__logos`;
 
     logoItems.forEach(({ row, cells }) => {
-      const [mediaCell, altCell, linkCell, styleCell] = cells;
+      const {
+        mediaCell,
+        altCell,
+        linkCell,
+        styleCell,
+      } = resolveLogoCells(cells);
       const picture = mediaCell?.querySelector('picture, img');
       const altText = getCellText(altCell);
       const rawStyle = getCellText(styleCell).toLowerCase();
       const logoStyle = rawStyle === 'highlight' ? 'highlight' : 'default';
 
-      row.className = `partner-recognition-logo-item partner-recognition-logo-item--${logoStyle}`;
-      cells.forEach((c) => { c.style.display = 'none'; });
+      row.className = `${BLOCK_CLASS}__logo-item ${BLOCK_CLASS}__logo-item--${logoStyle}`;
+      cells.forEach((c) => {
+        c.classList.add(`${BLOCK_CLASS}__cell`, `${BLOCK_CLASS}__cell--hidden`);
+        c.style.display = 'none';
+      });
 
-      let logoBody = row.querySelector(':scope > .partner-recognition-logo-body');
+      let logoBody = row.querySelector(`:scope > .${BLOCK_CLASS}__logo-body`);
       if (!logoBody) {
         logoBody = document.createElement('div');
-        logoBody.className = 'partner-recognition-logo-body';
+        logoBody.className = `${BLOCK_CLASS}__logo-body`;
         row.append(logoBody);
       }
       logoBody.replaceChildren();
@@ -195,6 +237,7 @@ export default function decorate(block) {
         if (href) {
           const a = document.createElement('a');
           a.href = href;
+          a.className = `${BLOCK_CLASS}__logo-link`;
           if (/^https?:\/\//i.test(href) && !href.startsWith(window.location.origin)) {
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
@@ -206,7 +249,7 @@ export default function decorate(block) {
         }
       } else {
         const placeholder = document.createElement('span');
-        placeholder.className = 'partner-recognition-logo-placeholder';
+        placeholder.className = `${BLOCK_CLASS}__logo-placeholder`;
         placeholder.textContent = altText || 'Partner Logo';
         logoBody.append(placeholder);
       }

@@ -1,227 +1,174 @@
-function normalizeUrl(raw) {
-  const value = (raw || '').trim();
-  if (!value) return '';
-  if (/^(https?:\/\/|\/|#|mailto:|tel:)/i.test(value)) return value;
-  return `https://${value}`;
+const BLOCK_CLASS = 'persona';
+
+function getCellText(cell) {
+  return cell?.textContent?.trim() || '';
 }
 
-function getRowText(row) {
-  return row?.textContent?.trim() || '';
+function getCellHtml(cell) {
+  if (!cell) return '';
+  const richEl = cell.querySelector('.richtext, div, p');
+  return (richEl ? richEl.innerHTML : cell.innerHTML)?.trim() || '';
 }
 
-function getRowHref(row) {
-  if (!row) return '';
-  const anchor = row.querySelector('a');
-  if (anchor) return anchor.getAttribute('href') || '';
-  return normalizeUrl(getRowText(row));
+function parseTags(rawTags) {
+  return (rawTags || '')
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean);
 }
 
 export default function decorate(block) {
-  const rows = [...block.children];
-  if (!rows.length) return;
+  block.classList.add(BLOCK_CLASS);
 
-  // Extract optional custom CSS classes from trailing row if present
-  const lastRow = rows[rows.length - 1];
-  const lastText = getRowText(lastRow);
-  if (
-    rows.length > 9
-    && lastText
-    && !lastRow.querySelector('picture, img, a, h1, h2, h3, h4')
-    && /^[a-zA-Z0-9_-]+(\s+[a-zA-Z0-9_-]+)*$/.test(lastText)
-  ) {
-    lastText.split(/\s+/).forEach((cls) => block.classList.add(cls));
-    rows.pop();
-  }
+  const existingInner = block.querySelector(`:scope > .${BLOCK_CLASS}__inner`);
+  const sourceRows = existingInner
+    ? [...existingInner.querySelectorAll(':scope > [data-persona-source-row="true"]')]
+    : [...block.children];
 
-  const [
-    eyebrowRow,
-    firstNameRow,
-    lastNameRow,
-    bioRow,
-    linkLabelRow,
-    linkUrlRow,
-    imageRow,
-    badgeOrRoleRow,
-    statementRow,
-    pillarsRow,
-  ] = rows;
+  if (!sourceRows.length) return;
 
-  const eyebrow = getRowText(eyebrowRow);
-  const firstName = getRowText(firstNameRow);
-  const lastName = getRowText(lastNameRow);
-  const fullName = [firstName, lastName].filter(Boolean).join(' ') || firstName || lastName;
-  const linkLabel = getRowText(linkLabelRow);
-  const linkHref = getRowHref(linkUrlRow);
-  const badgeText = getRowText(badgeOrRoleRow);
-  const pillars = getRowText(pillarsRow)
-    .split(',')
-    .map((p) => p.trim())
-    .filter(Boolean);
-
-  // Top Split Section
-  const heroSplit = document.createElement('div');
-  heroSplit.className = 'persona-split';
-
-  const leftCol = document.createElement('div');
-  leftCol.className = 'persona-left';
-
-  if (eyebrow) {
-    const eyebrowWrap = document.createElement('div');
-    eyebrowWrap.className = 'persona-eyebrow-wrap';
-
-    const line = document.createElement('span');
-    line.className = 'persona-eyebrow-line';
-    line.setAttribute('aria-hidden', 'true');
-
-    const eyebrowEl = document.createElement('span');
-    eyebrowEl.className = 'persona-eyebrow';
-    eyebrowEl.textContent = eyebrow;
-
-    eyebrowWrap.append(line, eyebrowEl);
-    leftCol.append(eyebrowWrap);
-  }
-
-  if (firstName || lastName) {
-    const heading = document.createElement('h1');
-    heading.className = 'persona-heading';
-
-    if (firstName) {
-      const firstSpan = document.createElement('span');
-      firstSpan.className = 'persona-first-name';
-      firstSpan.textContent = firstName;
-      heading.append(firstSpan);
+  const fieldRows = [];
+  sourceRows.forEach((row) => {
+    row.setAttribute('data-persona-source-row', 'true');
+    const firstCell = [...row.children].find(
+      (c) => !c.classList.contains(`${BLOCK_CLASS}__content`),
+    );
+    if (firstCell) {
+      fieldRows.push({ row, cell: firstCell });
     }
+  });
 
-    if (lastName) {
-      const lastSpan = document.createElement('span');
-      lastSpan.className = 'persona-last-name';
-      lastSpan.textContent = lastName;
-
-      const dot = document.createElement('span');
-      dot.className = 'persona-heading-dot';
-      dot.setAttribute('aria-hidden', 'true');
-      dot.textContent = '.';
-
-      lastSpan.append(dot);
-      heading.append(lastSpan);
-    }
-
-    leftCol.append(heading);
+  // Expected field order from `persona` model:
+  // 0: eyebrow
+  // 1: name
+  // 2: bio (richtext)
+  // 3: image (reference -> picture/img)
+  // 4: championTitle
+  // 5: classOf
+  // 6: championDescription
+  // 7: tags (comma-separated)
+  // 8: classes_custom
+  const customClasses = getCellText(fieldRows[8]?.cell);
+  if (customClasses && /^[a-zA-Z0-9_-]+(\s+[a-zA-Z0-9_-]+)*$/.test(customClasses)) {
+    customClasses.split(/\s+/).forEach((cls) => block.classList.add(cls));
   }
 
-  const bioCell = bioRow?.firstElementChild || bioRow;
-  if (bioCell && bioCell.textContent.trim()) {
-    const bioWrap = document.createElement('div');
-    bioWrap.className = 'persona-bio';
-    bioWrap.append(...bioCell.childNodes);
-    leftCol.append(bioWrap);
-  }
+  const eyebrow = getCellText(fieldRows[0]?.cell);
+  const name = getCellText(fieldRows[1]?.cell);
+  const bioHtml = getCellHtml(fieldRows[2]?.cell);
+  const mediaEl = fieldRows[3]?.cell?.querySelector('picture, img');
+  const championTitle = getCellText(fieldRows[4]?.cell);
+  const classOf = getCellText(fieldRows[5]?.cell);
+  const championDescription = getCellText(fieldRows[6]?.cell);
+  const tags = parseTags(getCellText(fieldRows[7]?.cell));
 
-  if (linkHref || linkLabel) {
-    const anchor = document.createElement('a');
-    anchor.href = normalizeUrl(linkHref) || '#';
-    anchor.className = 'persona-link';
-
-    const labelSpan = document.createElement('span');
-    labelSpan.textContent = linkLabel || linkHref;
-
-    const arrowSpan = document.createElement('span');
-    arrowSpan.className = 'persona-link-arrow';
-    arrowSpan.setAttribute('aria-hidden', 'true');
-    arrowSpan.textContent = '↗';
-
-    anchor.append(labelSpan, arrowSpan);
-    if (
-      /^https?:\/\//i.test(anchor.href)
-      && !anchor.href.startsWith(window.location.origin)
-    ) {
-      anchor.target = '_blank';
-      anchor.rel = 'noopener noreferrer';
-    }
-    leftCol.append(anchor);
-  }
-
-  // Right Media Panel
-  const rightCol = document.createElement('div');
-  rightCol.className = 'persona-media';
-
-  if (badgeText) {
-    const topBadge = document.createElement('span');
-    topBadge.className = 'persona-top-badge';
-    topBadge.textContent = badgeText;
-    rightCol.append(topBadge);
-  }
-
-  const picture = imageRow?.querySelector('picture, img');
-  if (picture) {
-    rightCol.append(picture);
-  }
-
-  if (fullName || badgeText) {
-    const overlay = document.createElement('div');
-    overlay.className = 'persona-media-overlay';
-
-    if (fullName) {
-      const overlayName = document.createElement('h2');
-      overlayName.className = 'persona-media-name';
-      overlayName.textContent = fullName;
-      overlay.append(overlayName);
-    }
-
-    if (badgeText) {
-      const overlaySub = document.createElement('p');
-      overlaySub.className = 'persona-media-role';
-      overlaySub.textContent = badgeText;
-      overlay.append(overlaySub);
-    }
-
-    rightCol.append(overlay);
-  }
-
-  heroSplit.append(leftCol, rightCol);
-
-  // Bottom Strip: Statement + Numbered 01 / 02 / 03 Pillars
-  const footerStrip = document.createElement('div');
-  footerStrip.className = 'persona-footer';
-
-  const statementCell = statementRow?.firstElementChild || statementRow;
-  if (statementCell && statementCell.textContent.trim()) {
-    const statementWrap = document.createElement('div');
-    statementWrap.className = 'persona-statement';
-    statementWrap.append(...statementCell.childNodes);
-    footerStrip.append(statementWrap);
-  }
-
-  if (pillars.length) {
-    const pillarList = document.createElement('ol');
-    pillarList.className = 'persona-pillars';
-
-    pillars.forEach((pillarText, index) => {
-      const item = document.createElement('li');
-      item.className = 'persona-pillar';
-
-      const num = document.createElement('span');
-      num.className = 'persona-pillar-num';
-      num.textContent = String(index + 1).padStart(2, '0');
-
-      const label = document.createElement('span');
-      label.className = 'persona-pillar-label';
-      label.textContent = pillarText;
-
-      item.append(num, label);
-      pillarList.append(item);
-    });
-
-    footerStrip.append(pillarList);
-  }
+  // Hide raw authoring rows while keeping them in DOM for UE instrumentation
+  fieldRows.forEach(({ row, cell }) => {
+    row.classList.add(`${BLOCK_CLASS}__source-row`, `${BLOCK_CLASS}__source-row--hidden`);
+    cell.classList.add(`${BLOCK_CLASS}__cell`, `${BLOCK_CLASS}__cell--hidden`);
+    cell.style.display = 'none';
+  });
 
   const inner = document.createElement('div');
-  inner.className = 'persona-inner';
-  inner.append(heroSplit);
+  inner.className = `${BLOCK_CLASS}__inner`;
 
-  if (footerStrip.children.length) {
-    inner.append(footerStrip);
+  // Media / Portrait Column
+  if (mediaEl) {
+    const mediaWrapper = document.createElement('div');
+    mediaWrapper.className = `${BLOCK_CLASS}__media`;
+
+    const clonedMedia = mediaEl.cloneNode(true);
+    const img = clonedMedia.tagName === 'IMG' ? clonedMedia : clonedMedia.querySelector('img');
+    if (img && name && !img.alt) {
+      img.alt = name;
+    }
+
+    mediaWrapper.append(clonedMedia);
+    inner.append(mediaWrapper);
   }
 
+  // Content Column
+  const content = document.createElement('div');
+  content.className = `${BLOCK_CLASS}__content`;
+
+  if (eyebrow) {
+    const eyebrowEl = document.createElement('p');
+    eyebrowEl.className = `${BLOCK_CLASS}__eyebrow`;
+    eyebrowEl.textContent = eyebrow;
+    content.append(eyebrowEl);
+  }
+
+  if (name) {
+    const nameEl = document.createElement('h2');
+    nameEl.className = `${BLOCK_CLASS}__name`;
+    nameEl.textContent = name;
+    content.append(nameEl);
+  }
+
+  if (championTitle || classOf || championDescription) {
+    const badgeBox = document.createElement('div');
+    badgeBox.className = `${BLOCK_CLASS}__champion`;
+
+    if (championTitle || classOf) {
+      const metaRow = document.createElement('div');
+      metaRow.className = `${BLOCK_CLASS}__champion-meta`;
+
+      if (championTitle) {
+        const titleEl = document.createElement('p');
+        titleEl.className = `${BLOCK_CLASS}__champion-title`;
+        titleEl.textContent = championTitle;
+        metaRow.append(titleEl);
+      }
+
+      if (classOf) {
+        const classEl = document.createElement('span');
+        classEl.className = `${BLOCK_CLASS}__class-of`;
+        classEl.textContent = classOf;
+        metaRow.append(classEl);
+      }
+
+      badgeBox.append(metaRow);
+    }
+
+    if (championDescription) {
+      const descEl = document.createElement('p');
+      descEl.className = `${BLOCK_CLASS}__champion-desc`;
+      descEl.textContent = championDescription;
+      badgeBox.append(descEl);
+    }
+
+    content.append(badgeBox);
+  }
+
+  if (bioHtml) {
+    const bioEl = document.createElement('div');
+    bioEl.className = `${BLOCK_CLASS}__bio`;
+    bioEl.innerHTML = bioHtml;
+    content.append(bioEl);
+  }
+
+  if (tags.length) {
+    const tagsList = document.createElement('ul');
+    tagsList.className = `${BLOCK_CLASS}__tags`;
+
+    tags.forEach((tagText) => {
+      const tagItem = document.createElement('li');
+      tagItem.className = `${BLOCK_CLASS}__tag`;
+      tagItem.textContent = tagText;
+      tagsList.append(tagItem);
+    });
+
+    content.append(tagsList);
+  }
+
+  inner.append(content);
+
+  // Preserve source rows at the end inside inner/block so UE tracking stays intact
+  const sourceGroup = document.createElement('div');
+  sourceGroup.className = `${BLOCK_CLASS}__sources`;
+  sourceGroup.style.display = 'none';
+  fieldRows.forEach(({ row }) => sourceGroup.append(row));
+
+  inner.append(sourceGroup);
   block.replaceChildren(inner);
 }

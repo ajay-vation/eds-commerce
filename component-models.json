@@ -585,36 +585,6 @@
         "valueType": "string"
       },
       {
-        "component": "text",
-        "name": "secondaryLinkLabel",
-        "label": "Secondary Link Label",
-        "valueType": "string"
-      },
-      {
-        "component": "aem-content",
-        "name": "secondaryLink",
-        "label": "Secondary Link URL",
-        "valueType": "string"
-      },
-      {
-        "component": "richtext",
-        "name": "ctaPrompt",
-        "label": "CTA Prompt Text",
-        "valueType": "string"
-      },
-      {
-        "component": "text",
-        "name": "ctaLabel",
-        "label": "Primary CTA Label",
-        "valueType": "string"
-      },
-      {
-        "component": "aem-content",
-        "name": "ctaLink",
-        "label": "Primary CTA Link",
-        "valueType": "string"
-      },
-      {
         "component": "reference",
         "name": "image",
         "label": "Portrait Image",
@@ -623,20 +593,20 @@
       },
       {
         "component": "text",
-        "name": "badge",
-        "label": "Card Top Badge",
+        "name": "championTitle",
+        "label": "Champion Title",
         "valueType": "string"
       },
       {
         "component": "text",
-        "name": "role",
-        "label": "Card Subtitle / Role",
+        "name": "classOf",
+        "label": "Class of",
         "valueType": "string"
       },
       {
-        "component": "richtext",
-        "name": "cardSummary",
-        "label": "Card Summary",
+        "component": "text",
+        "name": "championDescription",
+        "label": "Champion Description",
         "valueType": "string"
       },
       {
@@ -645,13 +615,6 @@
         "label": "Skill Tags (comma-separated)",
         "description": "e.g. Workfront Architecture, Process Velocity, Adobe CSC",
         "valueType": "string"
-      },
-      {
-        "component": "reference",
-        "name": "decorativeBg",
-        "label": "Decorative Background Graphic (Optional)",
-        "valueType": "string",
-        "multi": false
       },
       {
         "component": "text",
