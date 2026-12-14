@@ -1,12 +1,29 @@
 const BLOCK_CLASS = 'persona';
 
+function stripQuotes(value) {
+  return (value || '').trim().replace(/^["']+|["']+$/g, '').trim();
+}
+
 function getElementText(el) {
-  return el?.textContent?.trim() || '';
+  if (!el) return '';
+  const direct = stripQuotes(el.textContent || '');
+  if (direct) return direct;
+
+  const childTexts = [...(el.querySelectorAll?.('p, span, div, a') || [])]
+    .map((node) => stripQuotes(node.textContent || ''))
+    .filter(Boolean);
+
+  return childTexts[0] || '';
+}
+
+function isUrlValue(value) {
+  const cleaned = stripQuotes(value);
+  return /^(https?:\/\/|\/)/i.test(cleaned);
 }
 
 function isValidHref(href) {
-  const cleaned = (href || '').trim();
-  return Boolean(cleaned) && cleaned !== '#' && !/\/default\/?$/i.test(cleaned);
+  const cleaned = stripQuotes(href);
+  return Boolean(cleaned) && cleaned !== '#';
 }
 
 function extractBioAndAction(el) {
@@ -19,17 +36,17 @@ function extractBioAndAction(el) {
 
   let actionLink = null;
   if (trailingLink) {
-    const href = trailingLink.getAttribute('href')?.trim();
-    const label = trailingLink.textContent?.trim();
-    if (isValidHref(href)) {
+    const href = stripQuotes(trailingLink.getAttribute('href') || '');
+    const label = stripQuotes(trailingLink.textContent || '');
+    if (isValidHref(href) && !/\/default\/?$/i.test(href)) {
       actionLink = {
         href,
-        label: label || href,
+        label: label || 'Learn more',
       };
       const parentP = trailingLink.closest('p');
       if (
         parentP
-        && parentP.textContent?.trim() === trailingLink.textContent?.trim()
+        && stripQuotes(parentP.textContent || '') === stripQuotes(trailingLink.textContent || '')
       ) {
         parentP.remove();
       } else {
@@ -44,25 +61,29 @@ function extractBioAndAction(el) {
   };
 }
 
-function findRowByProp(rows, propNames, fallbackIndex) {
+function findPropElement(root, propNames) {
   const names = Array.isArray(propNames) ? propNames : [propNames];
+  if (!root) return null;
 
-  const matched = names.reduce((found, name) => {
+  return names.reduce((found, name) => {
     if (found) return found;
+    if (root.getAttribute?.('data-aue-prop') === name) return root;
     return (
-      rows.find(
-        (row) => row.getAttribute('data-aue-prop') === name
-          || Boolean(row.querySelector(`[data-aue-prop="${name}"]`)),
-      ) || null
+      root.querySelector?.(`[data-aue-prop="${name}"], [data-field-name="${name}"], [name="${name}"]`)
+      || null
     );
   }, null);
+}
 
+function findRowByProp(rows, propNames, fallbackIndex) {
+  const matched = rows.find((row) => Boolean(findPropElement(row, propNames)));
   if (matched) return matched;
 
   const fallback = rows[fallbackIndex] || null;
   if (!fallback) return null;
 
   const explicitProp = fallback.getAttribute('data-aue-prop');
+  const names = Array.isArray(propNames) ? propNames : [propNames];
   if (explicitProp && !names.includes(explicitProp)) return null;
 
   return fallback;
@@ -70,40 +91,98 @@ function findRowByProp(rows, propNames, fallbackIndex) {
 
 function resolveFieldCell(row, propNames) {
   if (!row) return null;
-  const names = Array.isArray(propNames) ? propNames : [propNames];
 
-  const propTarget = names.reduce((found, name) => {
+  const propEl = findPropElement(row, propNames);
+  if (propEl) {
+    return propEl.querySelector('a, picture, img, p, div, span') || propEl;
+  }
+
+  const candidate = [...row.children].find(
+    (c) => !c.classList.contains(`${BLOCK_CLASS}__inner`)
+      && !c.classList.contains(`${BLOCK_CLASS}__media`)
+      && !c.classList.contains(`${BLOCK_CLASS}__content`)
+      && stripQuotes(c.textContent || '').length > 0,
+  );
+
+  return candidate || row.firstElementChild || row;
+}
+
+function findValueByProp(rows, block, propNames) {
+  const names = Array.isArray(propNames) ? propNames : [propNames];
+  const scopes = [block, ...rows];
+
+  const propEl = scopes.reduce((found, root) => {
     if (found) return found;
-    if (row.getAttribute('data-aue-prop') === name) {
-      return row.querySelector('div, p, picture, img, a') || row;
-    }
-    return row.querySelector(`[data-aue-prop="${name}"]`) || null;
+    return names.reduce((innerFound, name) => {
+      if (innerFound) return innerFound;
+      if (root.getAttribute?.('data-aue-prop') === name) return root;
+      return root.querySelector?.(`[data-aue-prop="${name}"], [data-field-name="${name}"]`) || null;
+    }, null);
   }, null);
 
-  if (propTarget) return propTarget;
-
-  return (
-    [...row.children].find(
-      (c) => !c.classList.contains(`${BLOCK_CLASS}__inner`)
-        && !c.classList.contains(`${BLOCK_CLASS}__media`)
-        && !c.classList.contains(`${BLOCK_CLASS}__content`),
-    )
-    || row.firstElementChild
-    || row
-  );
+  return propEl ? getElementText(propEl) : '';
 }
 
 function extractLinkHref(cell) {
   if (!cell) return '';
   const anchor = cell.querySelector('a[href]');
-  if (anchor) return anchor.getAttribute('href')?.trim() || '';
+  if (anchor) return stripQuotes(anchor.getAttribute('href') || '');
   return getElementText(cell);
+}
+
+function resolveCtaData(rawText, rawLink, bioAction) {
+  const text = stripQuotes(rawText);
+  const link = stripQuotes(rawLink);
+
+  if (isValidHref(link) && !isUrlValue(text)) {
+    return {
+      href: link,
+      label: text || bioAction?.label || 'Learn more',
+    };
+  }
+
+  if (isUrlValue(text) && link && !isUrlValue(link)) {
+    return {
+      href: text,
+      label: link,
+    };
+  }
+
+  if (isValidHref(link)) {
+    return {
+      href: link,
+      label: text || bioAction?.label || 'Learn more',
+    };
+  }
+
+  if (isUrlValue(text)) {
+    return {
+      href: text,
+      label: bioAction?.label || 'Learn more',
+    };
+  }
+
+  if (bioAction) {
+    return {
+      href: bioAction.href,
+      label: text || bioAction.label,
+    };
+  }
+
+  if (text) {
+    return {
+      href: '#persona-cta',
+      label: text,
+    };
+  }
+
+  return null;
 }
 
 function parseTags(raw) {
   return (raw || '')
     .split(',')
-    .map((tag) => tag.trim())
+    .map((tag) => stripQuotes(tag))
     .filter(Boolean);
 }
 
@@ -150,8 +229,8 @@ export default function decorate(block) {
     ['classes_custom', 'customClasses'],
     8,
   );
-  const ctaTextRow = findRowByProp(rowsOnly, ['ctaText'], 9);
-  const ctaLinkRow = findRowByProp(rowsOnly, ['ctaLink'], 10);
+  const ctaTextRow = findRowByProp(rowsOnly, ['meetAdobeText'], 9);
+  const ctaLinkRow = findRowByProp(rowsOnly, ['meetAdobeLink'], 10);
 
   const eyebrowCell = resolveFieldCell(eyebrowRow, ['eyebrow']);
   const nameCell = resolveFieldCell(nameRow, ['personaName', 'name']);
@@ -190,11 +269,9 @@ export default function decorate(block) {
   const championDescription = getElementText(championDescCell);
   const tags = parseTags(getElementText(tagsCell));
 
-  const ctaText = getElementText(ctaTextCell);
-  const ctaLink = extractLinkHref(ctaLinkCell);
-  const resolvedCta = isValidHref(ctaLink)
-    ? { href: ctaLink, label: ctaText || ctaLink }
-    : actionLink;
+  const ctaText = findValueByProp(rowsOnly, block, ['ctaText']) || getElementText(ctaTextCell);
+  const ctaLink = findValueByProp(rowsOnly, block, ['ctaLink']) || extractLinkHref(ctaLinkCell);
+  const resolvedCta = resolveCtaData(ctaText, ctaLink, actionLink);
 
   fieldEntries.forEach(({ row, cells }) => {
     row.classList.add(
@@ -303,6 +380,10 @@ export default function decorate(block) {
   if (tags.length || resolvedCta) {
     const footer = document.createElement('div');
     footer.className = `${BLOCK_CLASS}__footer`;
+    footer.style.display = 'flex';
+    footer.style.alignItems = 'center';
+    footer.style.justifyContent = 'space-between';
+    footer.style.gap = '16px';
 
     if (tags.length) {
       const tagsList = document.createElement('ul');
@@ -321,7 +402,11 @@ export default function decorate(block) {
       const cta = document.createElement('a');
       cta.href = resolvedCta.href;
       cta.className = `${BLOCK_CLASS}__cta`;
+      cta.style.display = 'inline-flex';
+      cta.style.alignItems = 'center';
+      cta.style.gap = '10px';
       cta.style.whiteSpace = 'nowrap';
+      cta.style.flexShrink = '0';
 
       const labelSpan = document.createElement('span');
       labelSpan.className = `${BLOCK_CLASS}__cta-label`;

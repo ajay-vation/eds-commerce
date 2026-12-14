@@ -67,7 +67,7 @@
 .persona .persona__eyebrow {
     margin: 0;
     font-size: var(--body-font-size-xs);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--accent-color);
@@ -142,6 +142,12 @@
 
 .persona .persona__bio > :last-child {
     margin-bottom: 0;
+}
+
+.persona__footer{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .persona .persona__tags {

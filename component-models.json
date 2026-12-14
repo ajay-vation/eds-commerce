@@ -618,14 +618,14 @@
       },
       {
         "component": "text",
-        "name": "ctaText",
-        "label": "CTA Text",
+        "name": "meetAdobeText",
+        "label": "Meet the Adobe Champions Text",
         "valueType": "string"
       },
       {
         "component": "text",
-        "name": "ctaLink",
-        "label": "CTA Link",
+        "name": "meetAdobeLink",
+        "label": "Meet the Adobe Champions Link",
         "valueType": "string"
       },
       {
