@@ -19,7 +19,8 @@
       "carousel",
       "feature-list",
       "section-header",
-      "teaser"
+      "teaser",
+      "persona"
     ]
   },
   {
@@ -55,6 +56,10 @@
     "components": [
       "teaser"
     ]
+  },
+  {
+    "id": "persona",
+    "components": []
   },
   {
     "id": "section-header",

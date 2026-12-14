@@ -466,6 +466,104 @@
     ]
   },
   {
+    "id": "persona",
+    "fields": [
+      {
+        "component": "text",
+        "name": "eyebrow",
+        "label": "Eyebrow",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "name",
+        "label": "Name",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "bio",
+        "label": "Bio & Body Content",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "secondaryLinkLabel",
+        "label": "Secondary Link Label",
+        "valueType": "string"
+      },
+      {
+        "component": "aem-content",
+        "name": "secondaryLink",
+        "label": "Secondary Link URL",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "ctaPrompt",
+        "label": "CTA Prompt Text",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "ctaLabel",
+        "label": "Primary CTA Label",
+        "valueType": "string"
+      },
+      {
+        "component": "aem-content",
+        "name": "ctaLink",
+        "label": "Primary CTA Link",
+        "valueType": "string"
+      },
+      {
+        "component": "reference",
+        "name": "image",
+        "label": "Portrait Image",
+        "valueType": "string",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "name": "badge",
+        "label": "Card Top Badge",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "role",
+        "label": "Card Subtitle / Role",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "cardSummary",
+        "label": "Card Summary",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "tags",
+        "label": "Skill Tags (comma-separated)",
+        "description": "e.g. Workfront Architecture, Process Velocity, Adobe CSC",
+        "valueType": "string"
+      },
+      {
+        "component": "reference",
+        "name": "decorativeBg",
+        "label": "Decorative Background Graphic (Optional)",
+        "valueType": "string",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "name": "classes_custom",
+        "label": "Custom CSS Class(es)",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
     "id": "section-header",
     "fields": [
       {
