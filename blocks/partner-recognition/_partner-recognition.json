@@ -1,0 +1,159 @@
+{
+  "definitions": [
+    {
+      "title": "Partner Recognition",
+      "id": "partner-recognition",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Partner Recognition",
+              "model": "partner-recognition",
+              "filter": "partner-recognition"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Recognition Stat Item",
+      "id": "partner-recognition-stat-item",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Recognition Stat Item",
+              "model": "partner-recognition-stat-item"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Partner Logo Item",
+      "id": "partner-recognition-logo-item",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Partner Logo Item",
+              "model": "partner-recognition-logo-item"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "partner-recognition",
+      "fields": [
+        {
+          "component": "text",
+          "name": "eyebrow",
+          "label": "Header Eyebrow",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
+          "name": "title",
+          "label": "Header Title",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
+          "name": "ctaLabel",
+          "label": "CTA Label",
+          "valueType": "string"
+        },
+        {
+          "component": "aem-content",
+          "name": "ctaLink",
+          "label": "CTA Link",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
+          "name": "classes_custom",
+          "label": "Custom CSS Class(es)",
+          "valueType": "string"
+        }
+      ]
+    },
+    {
+      "id": "partner-recognition-stat-item",
+      "fields": [
+        {
+          "component": "text",
+          "name": "eyebrow",
+          "label": "Stat Eyebrow",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
+          "name": "value",
+          "label": "Stat Value",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
+          "name": "description",
+          "label": "Stat Description",
+          "valueType": "string"
+        }
+      ]
+    },
+    {
+      "id": "partner-recognition-logo-item",
+      "fields": [
+        {
+          "component": "reference",
+          "name": "logo",
+          "label": "Partner Logo",
+          "valueType": "string",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "name": "logoAlt",
+          "label": "Logo Alt Text",
+          "valueType": "string"
+        },
+        {
+          "component": "aem-content",
+          "name": "logoLink",
+          "label": "Logo Link (Optional)",
+          "valueType": "string"
+        },
+        {
+          "component": "select",
+          "name": "logoStyle",
+          "label": "Logo Style",
+          "valueType": "string",
+          "options": [
+            {
+              "name": "Default",
+              "value": "default"
+            },
+            {
+              "name": "Highlight",
+              "value": "highlight"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "partner-recognition",
+      "components": [
+        "partner-recognition-stat-item",
+        "partner-recognition-logo-item"
+      ]
+    }
+  ]
+}

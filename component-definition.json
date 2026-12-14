@@ -270,6 +270,52 @@
           }
         },
         {
+          "title": "Partner Recognition",
+          "id": "partner-recognition",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Partner Recognition",
+                  "model": "partner-recognition",
+                  "filter": "partner-recognition"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Recognition Stat Item",
+          "id": "partner-recognition-stat-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Recognition Stat Item",
+                  "model": "partner-recognition-stat-item"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Partner Logo Item",
+          "id": "partner-recognition-logo-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Partner Logo Item",
+                  "model": "partner-recognition-logo-item"
+                }
+              }
+            }
+          }
+        },
+        {
           "title": "Persona",
           "id": "persona",
           "plugins": {

@@ -1,0 +1,141 @@
+.partner-recognition {
+  --pr-accent: var(--accent-color, #9333ea);
+
+  padding: 40px 24px 56px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+}
+
+.partner-recognition .partner-recognition-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+/* 1. Dynamic Stats Strip */
+.partner-recognition .partner-recognition-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  border-top: 1px solid var(--theme-border-color);
+  border-bottom: 1px solid var(--theme-border-color);
+}
+
+.partner-recognition .partner-recognition-stat {
+  padding: 28px 24px 32px 0;
+}
+
+@media (width >= 768px) {
+  .partner-recognition .partner-recognition-stat + .partner-recognition-stat {
+    padding-left: 32px;
+    border-left: 1px solid var(--theme-border-color);
+  }
+}
+
+.partner-recognition .partner-recognition-stat-eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-color);
+}
+
+.partner-recognition .partner-recognition-stat-value {
+  margin: 0 0 12px;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-color);
+}
+
+.partner-recognition .partner-recognition-stat-desc {
+  margin: 0;
+  font-size: var(--body-font-size-s, 0.95rem);
+  line-height: 1.5;
+  color: var(--theme-muted-color);
+}
+
+/* 2. Middle Split Header */
+.partner-recognition .partner-recognition-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 44px 0 36px;
+}
+
+@media (width >= 768px) {
+  .partner-recognition .partner-recognition-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.partner-recognition .partner-recognition-eyebrow {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pr-accent);
+}
+
+.partner-recognition .partner-recognition-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-color);
+}
+
+.partner-recognition .partner-recognition-cta {
+  font-size: var(--body-font-size-s, 0.95rem);
+  font-weight: 500;
+  color: var(--pr-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.partner-recognition .partner-recognition-cta:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 3. Bottom Partner Logos Strip */
+.partner-recognition .partner-recognition-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px 40px;
+  list-style: none;
+  margin: 0;
+  padding: 28px 0;
+  border-top: 1px solid var(--theme-border-color);
+  border-bottom: 1px solid var(--theme-border-color);
+}
+
+.partner-recognition .partner-recognition-logo-item {
+  display: flex;
+  align-items: center;
+}
+
+.partner-recognition .partner-recognition-logo-item img {
+  display: block;
+  height: 36px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+}
+
+.partner-recognition .partner-recognition-logo-item--highlight {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background-color: var(--surface-color);
+  border: 1px solid var(--pr-accent);
+}
+
+.partner-recognition .partner-recognition-logo-item--highlight img {
+  height: 42px;
+  max-width: 180px;
+}

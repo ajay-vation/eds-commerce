@@ -20,7 +20,8 @@
       "feature-list",
       "section-header",
       "teaser",
-      "persona"
+      "persona",
+      "partner-recognition"
     ]
   },
   {
@@ -55,6 +56,13 @@
     "id": "feature-list",
     "components": [
       "teaser"
+    ]
+  },
+  {
+    "id": "partner-recognition",
+    "components": [
+      "partner-recognition-stat-item",
+      "partner-recognition-logo-item"
     ]
   },
   {
