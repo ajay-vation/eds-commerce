@@ -27,22 +27,22 @@
 .section-header .section-header-inner {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 1rem;
 }
 
 .section-header .section-header-content {
     display: flex;
     flex-direction: column;
+    max-width: 920px;
+    gap: 0.5rem;
 }
 
 .section-header .section-header-eyebrow {
-    margin: 0;
     font-size: var(--body-font-size-xs);
-    font-weight: 400;
-    line-height: 1.15;
-    letter-spacing: 0.08em;
+    font-weight: 500;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
-    color: var(--sh-eyebrow);
+    color: var(--primary-color)
 }
 
 .section-header .section-header-eyebrow strong,
@@ -54,7 +54,6 @@
     margin: 0;
     font-size: 2rem;
     font-weight: var(--font-weight-medium);
-    line-height: 1.25;
     color: var(--sh-text);
 }
 
@@ -67,6 +66,7 @@
     font-size: var(--heading-font-size-s);
     line-height: 1.6;
     color: var(--sh-muted);
+    margin-top: 0.5rem;
 }
 
 .section-header .section-header-description p {
@@ -141,6 +141,19 @@
     justify-content: flex-start;
 }
 
+/*wcp-incompany*/
+.wcp-incompany h4{
+    font-size: 24px !important;
+    font-weight: var(--font-weight-medium) !important;
+    margin-top: 0.5rem !important;
+}
+.wcp-incompany .section-header-actions a{
+    background-color: unset !important;
+    padding: 0 !important;
+    border: 0 !important;
+    color:var(--primary-color) !important; 
+}
+
 @media (width >= 900px) {
     .section-header.split .section-header-inner {
         flex-direction: row;
@@ -159,6 +172,6 @@
         justify-content: flex-end;
     }
     .section-header .section-header-title {
-        font-size: 3.35rem;
+        font-size: var(--heading-font-size-display)
     }
 }

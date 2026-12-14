@@ -7,6 +7,19 @@ function normalizeUrl(raw) {
   return `https://${value}`;
 }
 
+function isUrlOrPath(value) {
+  const v = (value || '').trim();
+  if (!v) return false;
+  return (
+    /^(https?:\/\/|www\.|mailto:|tel:|\/)/i.test(v)
+    || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v)
+  );
+}
+
+function isSentenceLike(value) {
+  return /[.!?]$/.test((value || '').trim());
+}
+
 function resolveVariant(block) {
   const classList = [...block.classList].map((c) => c.toLowerCase());
   const matched = VARIANTS.find(
@@ -19,13 +32,18 @@ export default function decorate(block) {
   const rows = [...block.children];
   if (!rows.length) return;
 
-  // Pass any custom class text from the last row directly onto block.classList
+  // 1. Extract optional custom CSS classes from the last row if present
   const lastRow = rows[rows.length - 1];
   const lastCell = lastRow?.firstElementChild || lastRow;
-  const customClassText = lastCell?.textContent?.trim() || '';
-
-  if (rows.length > 1 && customClassText && !lastCell.querySelector('h1, h2, h3, h4, h5, h6, a, ul, ol')) {
-    customClassText.split(/\s+/).forEach((cls) => block.classList.add(cls));
+  const lastText = lastCell?.textContent?.trim() || '';
+  if (
+    rows.length > 1
+    && lastText
+    && !lastCell.querySelector('h1, h2, h3, h4, h5, h6, a, ul, ol')
+    && !isUrlOrPath(lastText)
+    && /^[a-zA-Z0-9_-]+(\s+[a-zA-Z0-9_-]+)*$/.test(lastText)
+  ) {
+    lastText.split(/\s+/).forEach((cls) => block.classList.add(cls));
     rows.pop();
   }
 
@@ -34,10 +52,11 @@ export default function decorate(block) {
 
   let eyebrowEl = null;
   let headingEl = null;
-  const descriptionNodes = [];
   let ctaLabel = '';
   let ctaHref = '';
+  const candidateRows = [];
 
+  // 2. First pass: extract heading, anchor, URL/path, and explicit CTA label rows
   rows.forEach((row) => {
     const cell = row.firstElementChild || row;
     const heading = cell.querySelector('h1, h2, h3, h4, h5, h6');
@@ -53,42 +72,69 @@ export default function decorate(block) {
 
     if (anchor && !ctaHref) {
       ctaHref = anchor.getAttribute('href') || '';
-      ctaLabel = anchor.textContent.trim() || ctaLabel;
+      if (anchor.textContent.trim()) {
+        ctaLabel = anchor.textContent.trim();
+      }
       return;
     }
 
-    if (!ctaHref && /^(https?:\/\/|www\.|[\w-]+\.[a-z]{2,})(\/\S*)?$/i.test(text)) {
+    if (!ctaHref && isUrlOrPath(text)) {
       ctaHref = normalizeUrl(text);
       return;
     }
 
-    if (
-      !headingEl
-      && !eyebrowEl
-      && cell.children.length === 1
-      && cell.firstElementChild?.tagName === 'P'
-      && text.length <= 40
-    ) {
-      eyebrowEl = cell.firstElementChild;
+    // Explicit "CTA label" text always belongs to the CTA
+    if (!ctaLabel && /^cta\s*label$/i.test(text)) {
+      ctaLabel = text;
       return;
     }
 
-    if (headingEl) {
-      descriptionNodes.push(...cell.childNodes);
-    } else if (!ctaLabel) {
-      ctaLabel = text;
-    }
+    candidateRows.push({
+      cell,
+      text,
+      beforeHeading: !headingEl,
+    });
   });
 
-  if (ctaHref && !ctaLabel && descriptionNodes.length) {
-    const last = descriptionNodes[descriptionNodes.length - 1];
-    const lastText = (last.textContent || '').trim();
-    if (lastText && lastText.length <= 40 && !last.querySelector?.('a, ul, ol')) {
-      ctaLabel = lastText;
-      descriptionNodes.pop();
-    }
-  }
+  // 3. Second pass: assign eyebrow (before heading), trailing CTA label, and description
+  const descriptionNodes = [];
 
+  candidateRows.forEach(({ cell, text, beforeHeading }, idx) => {
+    const isLast = idx === candidateRows.length - 1;
+    const hasBlockChildren = Boolean(cell.querySelector('h1, h2, h3, h4, h5, h6, a, ul, ol, img'));
+    const isShortText = !hasBlockChildren && text.length > 0 && text.length <= 65;
+
+    if (beforeHeading && !eyebrowEl && isShortText && !isSentenceLike(text)) {
+      if (cell.firstElementChild?.tagName === 'P' && cell.children.length === 1) {
+        eyebrowEl = cell.firstElementChild;
+      } else {
+        const p = document.createElement('p');
+        p.textContent = text;
+        eyebrowEl = p;
+      }
+      return;
+    }
+
+    // Trailing short plain text becomes CTA label when a link exists
+    if (!beforeHeading && ctaHref && !ctaLabel && isLast && isShortText) {
+      ctaLabel = text;
+      return;
+    }
+
+    // Also pull out any standalone <p> inside the cell whose text is "CTA label"
+    const cleanNodes = [...cell.childNodes].filter((node) => {
+      const nodeText = (node.textContent || '').trim();
+      if (!ctaLabel && /^cta\s*label$/i.test(nodeText)) {
+        ctaLabel = nodeText;
+        return false;
+      }
+      return true;
+    });
+
+    descriptionNodes.push(...cleanNodes);
+  });
+
+  // 4. Build DOM structure
   const contentWrap = document.createElement('div');
   contentWrap.className = 'section-header-content';
 
@@ -129,7 +175,7 @@ export default function decorate(block) {
       actionsWrap.append(link);
     } else {
       const span = document.createElement('span');
-      span.className = 'section-header-cta';
+      span.className = 'button primary section-header-cta';
       span.textContent = ctaLabel;
       actionsWrap.append(span);
     }

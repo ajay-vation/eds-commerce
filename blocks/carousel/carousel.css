@@ -143,7 +143,7 @@
 
 
 .carousel__item-desc {
-    font-size: 20px;
+    font-size: var(--heading-font-size-s);
     margin: 0 0 2rem;
     color: #000;
     opacity: 0.92;
