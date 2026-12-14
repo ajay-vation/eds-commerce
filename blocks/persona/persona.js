@@ -1,43 +1,4 @@
 const BLOCK_CLASS = 'persona';
-const STALE_NAME = 'srinija-nandivada';
-
-function getCodeBasePath() {
-  return window.hlx?.codeBasePath || '';
-}
-
-function ensureStylesheet() {
-  const href = `${getCodeBasePath()}/blocks/${BLOCK_CLASS}/${BLOCK_CLASS}.css`;
-  const existing = [...document.querySelectorAll('link[rel="stylesheet"]')].find(
-    (link) => (link.getAttribute('href') || '').includes(`/blocks/${BLOCK_CLASS}/${BLOCK_CLASS}.css`),
-  );
-
-  if (existing) return Promise.resolve();
-
-  return new Promise((resolve) => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
-    link.onload = () => resolve();
-    link.onerror = () => resolve();
-    document.head.append(link);
-  });
-}
-
-function normalizeBlockIdentity(block) {
-  const currentName = block.dataset.blockName;
-  if (currentName && currentName !== BLOCK_CLASS) {
-    block.dataset.blockName = BLOCK_CLASS;
-  }
-
-  block.classList.remove(STALE_NAME);
-  block.classList.add(BLOCK_CLASS);
-
-  const wrapper = block.parentElement;
-  if (wrapper && wrapper.classList.contains(`${STALE_NAME}-wrapper`)) {
-    wrapper.classList.remove(`${STALE_NAME}-wrapper`);
-    wrapper.classList.add(`${BLOCK_CLASS}-wrapper`);
-  }
-}
 
 function getElementText(el) {
   return el?.textContent?.trim() || '';
@@ -61,7 +22,10 @@ function extractBioAndAction(el) {
         label: label || href,
       };
       const parentP = trailingLink.closest('p');
-      if (parentP && parentP.textContent?.trim() === trailingLink.textContent?.trim()) {
+      if (
+        parentP
+        && parentP.textContent?.trim() === trailingLink.textContent?.trim()
+      ) {
         parentP.remove();
       } else {
         trailingLink.remove();
@@ -80,10 +44,12 @@ function findRowByProp(rows, propNames, fallbackIndex) {
 
   const matched = names.reduce((found, name) => {
     if (found) return found;
-    return rows.find(
-      (row) => row.getAttribute('data-aue-prop') === name
-        || Boolean(row.querySelector(`[data-aue-prop="${name}"]`)),
-    ) || null;
+    return (
+      rows.find(
+        (row) => row.getAttribute('data-aue-prop') === name
+          || Boolean(row.querySelector(`[data-aue-prop="${name}"]`)),
+      ) || null
+    );
   }, null);
 
   if (matched) return matched;
@@ -111,11 +77,15 @@ function resolveFieldCell(row, propNames) {
 
   if (propTarget) return propTarget;
 
-  return [...row.children].find(
-    (c) => !c.classList.contains(`${BLOCK_CLASS}__inner`)
-      && !c.classList.contains(`${BLOCK_CLASS}__media`)
-      && !c.classList.contains(`${BLOCK_CLASS}__content`),
-  ) || row.firstElementChild || row;
+  return (
+    [...row.children].find(
+      (c) => !c.classList.contains(`${BLOCK_CLASS}__inner`)
+        && !c.classList.contains(`${BLOCK_CLASS}__media`)
+        && !c.classList.contains(`${BLOCK_CLASS}__content`),
+    )
+    || row.firstElementChild
+    || row
+  );
 }
 
 function parseTags(raw) {
@@ -125,14 +95,17 @@ function parseTags(raw) {
     .filter(Boolean);
 }
 
-export default async function decorate(block) {
-  normalizeBlockIdentity(block);
-  await ensureStylesheet();
-
+export default function decorate(block) {
   const existingInner = block.querySelector(`:scope > .${BLOCK_CLASS}__inner`);
   const sourceRows = existingInner
-    ? [...existingInner.querySelectorAll(`:scope > .${BLOCK_CLASS}__sources > [data-persona-source-row="true"]`)]
-    : [...block.children].filter((child) => !child.classList.contains(`${BLOCK_CLASS}__inner`));
+    ? [
+      ...existingInner.querySelectorAll(
+        `:scope > .${BLOCK_CLASS}__sources > [data-persona-source-row="true"]`,
+      ),
+    ]
+    : [...block.children].filter(
+      (child) => !child.classList.contains(`${BLOCK_CLASS}__inner`),
+    );
 
   const inner = document.createElement('div');
   inner.className = `${BLOCK_CLASS}__inner`;
@@ -153,27 +126,41 @@ export default async function decorate(block) {
   const rowsOnly = fieldEntries.map((entry) => entry.row);
 
   const eyebrowRow = findRowByProp(rowsOnly, ['eyebrow'], 0);
-  const nameRow = findRowByProp(rowsOnly, ['name'], 1);
+  const nameRow = findRowByProp(rowsOnly, ['personaName', 'name'], 1);
   const bioRow = findRowByProp(rowsOnly, ['bio'], 2);
   const imageRow = findRowByProp(rowsOnly, ['image'], 3);
   const championTitleRow = findRowByProp(rowsOnly, ['championTitle'], 4);
   const classOfRow = findRowByProp(rowsOnly, ['classOf'], 5);
   const championDescRow = findRowByProp(rowsOnly, ['championDescription'], 6);
   const tagsRow = findRowByProp(rowsOnly, ['tags'], 7);
-  const customClassesRow = findRowByProp(rowsOnly, ['classes_custom', 'customClasses'], 8);
+  const customClassesRow = findRowByProp(
+    rowsOnly,
+    ['classes_custom', 'customClasses'],
+    8,
+  );
 
   const eyebrowCell = resolveFieldCell(eyebrowRow, ['eyebrow']);
-  const nameCell = resolveFieldCell(nameRow, ['name']);
+  const nameCell = resolveFieldCell(nameRow, ['personaName', 'name']);
   const bioCell = resolveFieldCell(bioRow, ['bio']);
   const imageCell = resolveFieldCell(imageRow, ['image']);
-  const championTitleCell = resolveFieldCell(championTitleRow, ['championTitle']);
+  const championTitleCell = resolveFieldCell(championTitleRow, [
+    'championTitle',
+  ]);
   const classOfCell = resolveFieldCell(classOfRow, ['classOf']);
-  const championDescCell = resolveFieldCell(championDescRow, ['championDescription']);
+  const championDescCell = resolveFieldCell(championDescRow, [
+    'championDescription',
+  ]);
   const tagsCell = resolveFieldCell(tagsRow, ['tags']);
-  const customClassesCell = resolveFieldCell(customClassesRow, ['classes_custom', 'customClasses']);
+  const customClassesCell = resolveFieldCell(customClassesRow, [
+    'classes_custom',
+    'customClasses',
+  ]);
 
   const customClasses = getElementText(customClassesCell);
-  if (customClasses && /^[a-zA-Z0-9_-]+(\s+[a-zA-Z0-9_-]+)*$/.test(customClasses)) {
+  if (
+    customClasses
+    && /^[a-zA-Z0-9_-]+(\s+[a-zA-Z0-9_-]+)*$/.test(customClasses)
+  ) {
     customClasses.split(/\s+/).forEach((cls) => block.classList.add(cls));
   }
 
@@ -188,20 +175,27 @@ export default async function decorate(block) {
   const tags = parseTags(getElementText(tagsCell));
 
   fieldEntries.forEach(({ row, cells }) => {
-    row.classList.add(`${BLOCK_CLASS}__source-row`, `${BLOCK_CLASS}__source-row--hidden`);
+    row.classList.add(
+      `${BLOCK_CLASS}__source-row`,
+      `${BLOCK_CLASS}__source-row--hidden`,
+    );
     cells.forEach((cell) => {
-      cell.classList.add(`${BLOCK_CLASS}__cell`, `${BLOCK_CLASS}__cell--hidden`);
+      cell.classList.add(
+        `${BLOCK_CLASS}__cell`,
+        `${BLOCK_CLASS}__cell--hidden`,
+      );
       cell.style.display = 'none';
     });
   });
 
-  // Left Column: Portrait + Class Of Badge
   const mediaWrap = document.createElement('div');
   mediaWrap.className = `${BLOCK_CLASS}__media`;
 
   if (mediaEl) {
     const clonedMedia = mediaEl.cloneNode(true);
-    const img = clonedMedia.tagName === 'IMG' ? clonedMedia : clonedMedia.querySelector('img');
+    const img = clonedMedia.tagName === 'IMG'
+      ? clonedMedia
+      : clonedMedia.querySelector('img');
     if (img && name && !img.alt) img.alt = name;
     mediaWrap.append(clonedMedia);
   }
@@ -215,7 +209,6 @@ export default async function decorate(block) {
 
   inner.append(mediaWrap);
 
-  // Right Column: Header Row + Name + Summary/Bio + Footer Bar
   const content = document.createElement('div');
   content.className = `${BLOCK_CLASS}__content`;
 
