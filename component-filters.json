@@ -21,8 +21,13 @@
       "section-header",
       "teaser",
       "persona",
-      "partner-recognition"
+      "partner-recognition",
+      "banner"
     ]
+  },
+  {
+    "id": "banner",
+    "components": []
   },
   {
     "id": "cards",

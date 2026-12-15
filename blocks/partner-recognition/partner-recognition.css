@@ -76,7 +76,7 @@
     margin: 0 0 12px;
     font-size: var(--body-font-size-xs);
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08    em;
     text-transform: uppercase;
     opacity: 0.8;
 }
@@ -95,6 +95,21 @@
     color: var(--pr-accent);
     text-decoration: none;
     white-space: nowrap;
+    display: flex;
+    align-items: center;
+}
+
+.partner-recognition .partner-recognition__cta::after {
+    content: "";
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background-color: currentColor; /* Matches var(--pr-accent) automatically */
+    -webkit-mask: url("/icons/arrow_right.svg") no-repeat center / contain;
+    mask: url("/icons/arrow_right.svg") no-repeat center / contain;
+    transform: rotate(-45deg); /* Points ↗; change to 45deg for ↘ */
+    transition: transform 0.2s ease;
+    margin-left: 0.5rem;
 }
 
 .partner-recognition .partner-recognition__cta:hover {

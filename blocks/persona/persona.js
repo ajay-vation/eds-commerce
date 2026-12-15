@@ -224,13 +224,14 @@ export default function decorate(block) {
   const classOfRow = findRowByProp(rowsOnly, ['classOf'], 5);
   const championDescRow = findRowByProp(rowsOnly, ['championDescription'], 6);
   const tagsRow = findRowByProp(rowsOnly, ['tags'], 7);
+
+  const ctaTextRow = findRowByProp(rowsOnly, ['meetAdobeText'], 8);
+  const ctaLinkRow = findRowByProp(rowsOnly, ['meetAdobeLink'], 9);
   const customClassesRow = findRowByProp(
     rowsOnly,
     ['classes_custom', 'customClasses'],
-    8,
+    10,
   );
-  const ctaTextRow = findRowByProp(rowsOnly, ['meetAdobeText'], 9);
-  const ctaLinkRow = findRowByProp(rowsOnly, ['meetAdobeLink'], 10);
 
   const eyebrowCell = resolveFieldCell(eyebrowRow, ['eyebrow']);
   const nameCell = resolveFieldCell(nameRow, ['personaName', 'name']);
@@ -401,6 +402,7 @@ export default function decorate(block) {
     if (resolvedCta) {
       const cta = document.createElement('a');
       cta.href = resolvedCta.href;
+      cta.target = '_blank';
       cta.className = `${BLOCK_CLASS}__cta`;
       cta.style.display = 'inline-flex';
       cta.style.alignItems = 'center';
@@ -415,7 +417,6 @@ export default function decorate(block) {
       const iconCircle = document.createElement('span');
       iconCircle.className = `${BLOCK_CLASS}__cta-icon`;
       iconCircle.setAttribute('aria-hidden', 'true');
-      iconCircle.textContent = '↗';
 
       cta.append(labelSpan, iconCircle);
       footer.append(cta);
