@@ -1,13 +1,5 @@
 .section-header {
-    --sh-text: var(--text-color, #111827);
-    --sh-muted: #4b5563;
-    --sh-eyebrow: var(--text-color, #111827);
-    --sh-accent-muted: #6b7280;
-    --sh-cta-bg: #111827;
-    --sh-cta-color: #fff;
-    --sh-cta-hover-bg: #1f2937;
-
-    color: var(--sh-text);
+    color: var(--text-color);
 }
 
 /* Section theme adaptation */
@@ -15,163 +7,186 @@
 .section.dark .section-header,
 .section[data-background="gradient"] .section-header,
 .section.gradient .section-header {
-    --sh-text: #fff;
-    --sh-muted: #cbd5e1;
-    --sh-eyebrow: #fff;
-    --sh-accent-muted: #94a3b8;
-    --sh-cta-bg: #fff;
-    --sh-cta-color: #090d16;
-    --sh-cta-hover-bg: #e2e8f0;
+    color: var(--text-color);
 }
 
-.section-header .section-header-inner {
+.section-header__inner {
     display: flex;
     flex-direction: column;
     gap: 1rem;
 }
 
-.section-header .section-header-content {
+.section-header__content {
     display: flex;
     flex-direction: column;
     max-width: 920px;
     gap: 0.5rem;
 }
 
-.section-header .section-header-eyebrow {
+.section-header__eyebrow {
     font-size: var(--body-font-size-xs);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--primary-color)
+    color: var(--primary-color);
 }
 
-.section-header .section-header-eyebrow strong,
-.section-header .section-header-eyebrow b {
+.section-header__eyebrow strong,
+.section-header__eyebrow b {
     font-weight: 800;
 }
 
-.section-header .section-header-title {
+.section-header__title {
     margin: 0;
     font-size: 2rem;
     font-weight: var(--font-weight-medium);
-    color: var(--sh-text);
+    color: var(--text-color);
 }
 
-.section-header .section-header-title strong,
-.section-header .section-header-title b {
+.section-header__title strong,
+.section-header__title b {
     font-weight: 700;
 }
 
-.section-header .section-header-description {
+.section-header__description {
     font-size: var(--heading-font-size-s);
     line-height: 1.6;
     margin-top: 0.5rem;
     opacity: 0.8;
 }
 
-.section-header .section-header-description p {
+.section-header__description p {
     margin: 0;
 }
 
-.section-header .section-header-description p + p {
+.section-header__description p + p {
     margin-top: 8px;
 }
 
-.section-header .section-header-actions {
+.section-header__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     align-items: center;
 }
 
-.section-header .section-header-cta.button {
+.section-header__cta.button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 0.75rem 2.5rem;
     border-radius: 56px;
-    font-size: 0.9375rem;
+    font-size: var(--body-font-size-s, 0.9375rem);
     line-height: 1.2;
     text-decoration: none;
-    background-color: var(--sh-cta-bg);
-    color: var(--sh-cta-color);
     transition:
         background-color 0.2s ease,
         transform 0.2s ease;
 }
 
-.section-header .section-header-cta.button:hover,
-.section-header .section-header-cta.button:focus-visible {
-    background-color: var(--sh-cta-hover-bg);
+.section-header__cta.button:hover,
+.section-header__cta.button:focus-visible {
     transform: translateY(-1px);
 }
 
 /* Variant: Left (default) */
-.section-header.left .section-header-content {
+.section-header--left .section-header__content {
     align-items: flex-start;
     text-align: left;
 }
 
-.section-header.left .section-header-actions {
+.section-header--left .section-header__actions {
     justify-content: flex-start;
 }
 
 /* Variant: Center */
-.section-header.center .section-header-inner {
+.section-header--center .section-header__inner {
     align-items: center;
 }
 
-.section-header.center .section-header-content {
+.section-header--center .section-header__content {
     align-items: center;
     text-align: center;
     margin-inline: auto;
 }
 
-.section-header.center .section-header-actions {
+.section-header--center .section-header__actions {
     justify-content: center;
 }
 
 /* Variant: Split (content left, button right on desktop) */
-.section-header.split .section-header-content {
+.section-header--split .section-header__content {
     align-items: flex-start;
     text-align: left;
 }
 
-.section-header.split .section-header-actions {
+.section-header--split .section-header__actions {
     justify-content: flex-start;
 }
 
-/*wcp-incompany*/
-.wcp-incompany h4{
-    font-size: 24px !important;
-    font-weight: var(--font-weight-medium) !important;
-    margin-top: 0.5rem !important;
+/* Variant: Banner (consulting CTA layout) */
+.section-header--banner .section-header__inner {
+    gap: 1.5rem;
 }
-.wcp-incompany .section-header-actions a{
-    background-color: unset !important;
-    padding: 0 !important;
-    border: 0 !important;
-    color:var(--primary-color) !important; 
+
+.section-header--banner .section-header__content {
+    align-items: flex-start;
+    text-align: left;
+    max-width: none;
+    gap: 0;
+}
+
+.section-header--banner .section-header__description {
+    margin-top: 0;
+    opacity: 1;
+    color: var(--text-color);
+    font-size: var(--heading-font-size-s);
+    line-height: 1.6;
+}
+
+.section-header--banner .section-header__actions {
+    justify-content: flex-start;
+}
+
+.section-header--banner .section-header__cta.button {
+    padding: 1rem 2.25rem;
+    border-radius: 56px;
+    font-weight: var(--font-weight-medium);
+}
+
+/* wcp-incompany */
+.wcp-incompany h4 {
+    font-size: 24px;
+    font-weight: var(--font-weight-medium);
+    margin-top: 0.5rem;
+}
+
+.wcp-incompany .section-header__actions a {
+    background-color: unset;
+    padding: 0;
+    border: 0;
+    color: var(--primary-color);
 }
 
 @media (width >= 900px) {
-    .section-header.split .section-header-inner {
+    .section-header--split .section-header__inner {
         flex-direction: row;
         align-items: flex-end;
         justify-content: space-between;
         gap: 40px;
     }
 
-    .section-header.split .section-header-content {
+    .section-header--split .section-header__content {
         flex: 1 1 auto;
         max-width: 720px;
     }
 
-    .section-header.split .section-header-actions {
+    .section-header--split .section-header__actions {
         flex: 0 0 auto;
         justify-content: flex-end;
     }
-    .section-header .section-header-title {
-        font-size: var(--heading-font-size-display)
+
+    .section-header__title {
+        font-size: var(--heading-font-size-display);
     }
 }
