@@ -24,47 +24,33 @@ function getCellNodes(cell) {
   });
 }
 
-function isCardRow(row) {
-  const cells = [...row.children];
-  // Card rows have at least 5+ authored cells (badge, theme, image/alt, eyebrow, title, desc, stats)
-  // whereas container config rows typically have 1-2 cells (label + value).
-  return cells.length >= 5 || Boolean(row.querySelector('picture, img'));
+function copyInstrumentationFallback(fromEl, toEl) {
+  if (!fromEl || !toEl) return;
+  [...fromEl.attributes].forEach((attr) => {
+    if (attr.name.startsWith('data-aue-')) {
+      toEl.setAttribute(attr.name, attr.value);
+    }
+  });
+  const fromChildren = [...fromEl.children];
+  const toChildren = [...toEl.children];
+  fromChildren.forEach((child, idx) => {
+    if (toChildren[idx]) {
+      copyInstrumentationFallback(child, toChildren[idx]);
+    }
+  });
 }
 
-function decorateContainerRow(row, block) {
-  const cells = [...row.children];
-  const label = getCellText(cells[0]).toLowerCase();
-  const valueCell = cells[1] || cells[0];
-  const valueText = getCellText(valueCell);
-  const picture = valueCell?.querySelector('picture') || valueCell?.querySelector('img');
-
-  if (label.includes('background') && !picture && valueText) {
-    const bgStyle = valueText.toLowerCase().replace(/[^a-z0-9-]/g, '');
-    if (bgStyle) block.classList.add(`accelerator-cards--bg-${bgStyle}`);
-    row.remove();
-    return null;
-  }
-
-  if (label === 'bg' || picture) {
-    if (picture) {
-      picture.classList.add('accelerator-cards__bg-media');
-      const bgWrap = createEl('div', 'accelerator-cards__bg', picture);
-      block.prepend(bgWrap);
+async function applyInstrumentation(fromEl, toEl) {
+  try {
+    const mod = await import('../../scripts/scripts.js');
+    if (typeof mod.moveInstrumentation === 'function') {
+      mod.moveInstrumentation(fromEl, toEl);
+      return;
     }
-    row.remove();
-    return null;
+  } catch {
+    // Fallback to direct attribute copy if moveInstrumentation is not exported here
   }
-
-  if (label === 'title' || (!label && valueText && cells.length === 1)) {
-    const titleNodes = getCellNodes(valueCell);
-    if (titleNodes.length > 0) {
-      row.remove();
-      return createEl('h2', 'accelerator-cards__heading', ...titleNodes);
-    }
-  }
-
-  row.remove();
-  return null;
+  copyInstrumentationFallback(fromEl, toEl);
 }
 
 function buildStatItem(valueCell, labelCell) {
@@ -83,26 +69,19 @@ function buildStatItem(valueCell, labelCell) {
   return createEl('div', 'accelerator-card__stat', ...children);
 }
 
-function decorateCardRow(row) {
+function decorateCardRow(row, gridEl) {
   const cells = [...row.children];
 
-  // Expected accelerator-card field order:
-  // 0: badge | 1: headerTheme | 2: image | 3: imageAlt | 4: eyebrow
-  // 5: title | 6: description | 7: stat1Value | 8: stat1Label | 9: stat2Value | 10: stat2Label
+  // Expected order (image + imageAlt merged into 1 <picture> cell by EDS):
+  // 0: badge | 1: headerTheme | 2: image (<picture>) | 3: eyebrow
+  // 4: title | 5: description | 6: stat1Value | 7: stat1Label | 8: stat2Value | 9: stat2Label
   const badgeText = getCellText(cells[0]);
   const themeValue = getCellText(cells[1]).toLowerCase().replace(/[^a-z0-9-]/g, '');
   const picture = cells[2]?.querySelector('picture') || cells[2]?.querySelector('img');
-  const altText = getCellText(cells[3]);
-  const eyebrowText = getCellText(cells[4]);
-  const titleNodes = getCellNodes(cells[5]);
-  const descriptionNodes = getCellNodes(cells[6]);
+  const eyebrowText = getCellText(cells[3]);
+  const titleNodes = getCellNodes(cells[4]);
+  const descriptionNodes = getCellNodes(cells[5]);
 
-  if (picture && altText) {
-    const img = picture.tagName === 'IMG' ? picture : picture.querySelector('img');
-    if (img) img.setAttribute('alt', altText);
-  }
-
-  // 1. Tinted media header + floating pill badge
   const headerChildren = [];
   if (badgeText) {
     headerChildren.push(createEl('span', 'accelerator-card__badge', badgeText));
@@ -115,7 +94,6 @@ function decorateCardRow(row) {
     : 'accelerator-card__header';
   const headerEl = createEl('div', headerClass, ...headerChildren);
 
-  // 2. Card body: eyebrow, title, description, divider, and 2-stat row
   const bodyChildren = [];
   if (eyebrowText) {
     bodyChildren.push(createEl('p', 'accelerator-card__eyebrow', eyebrowText));
@@ -127,12 +105,11 @@ function decorateCardRow(row) {
     bodyChildren.push(createEl('div', 'accelerator-card__description', ...descriptionNodes));
   }
 
-  const stat1 = buildStatItem(cells[7], cells[8]);
-  const stat2 = buildStatItem(cells[9], cells[10]);
+  const stat1 = buildStatItem(cells[6], cells[7]);
+  const stat2 = buildStatItem(cells[8], cells[9]);
   if (stat1 || stat2) {
     bodyChildren.push(createEl('hr', 'accelerator-card__divider'));
-    const statsChildren = [stat1, stat2].filter(Boolean);
-    bodyChildren.push(createEl('div', 'accelerator-card__stats', ...statsChildren));
+    bodyChildren.push(createEl('div', 'accelerator-card__stats', ...[stat1, stat2].filter(Boolean)));
   }
 
   const bodyEl = createEl('div', 'accelerator-card__body', ...bodyChildren);
@@ -142,24 +119,37 @@ function decorateCardRow(row) {
     cardEl.classList.add(`accelerator-card--${themeValue}`);
   }
 
-  row.replaceChildren(cardEl);
+  gridEl.append(cardEl);
+  applyInstrumentation(row, cardEl);
 }
 
 export default function decorate(block) {
   const rows = [...block.children];
+  const bgStyles = new Set(['transparent', 'light', 'dark', 'gradient', 'bg']);
   let headingEl = null;
   const gridEl = createEl('div', 'accelerator-cards__grid');
 
   rows.forEach((row) => {
-    if (!isCardRow(row)) {
-      const maybeHeading = decorateContainerRow(row, block);
-      if (maybeHeading && !headingEl) headingEl = maybeHeading;
+    const isCardItem = row.dataset.aueModel === 'accelerator-card'
+      || row.getAttribute('data-aue-model') === 'accelerator-card';
+
+    if (!isCardItem) {
+      const cell = row.firstElementChild;
+      const text = getCellText(cell);
+      const picture = cell?.querySelector('picture, img');
+
+      if (picture) {
+        picture.classList.add('accelerator-cards__bg-media');
+        block.prepend(createEl('div', 'accelerator-cards__bg', picture));
+      } else if (bgStyles.has(text.toLowerCase())) {
+        block.classList.add(`accelerator-cards--bg-${text.toLowerCase()}`);
+      } else if (text && !headingEl) {
+        headingEl = createEl('h2', 'accelerator-cards__heading', ...getCellNodes(cell));
+      }
       return;
     }
 
-    decorateCardRow(row);
-    const card = row.firstElementChild;
-    if (card) gridEl.append(card);
+    decorateCardRow(row, gridEl);
   });
 
   const nextChildren = [];
