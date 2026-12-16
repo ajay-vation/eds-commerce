@@ -55,7 +55,7 @@
           "component": "select",
           "name": "background",
           "label": "Background Style",
-          "value": "transparent",
+          "value": "",
           "valueType": "string",
           "options": [
             { "name": "Transparent", "value": "transparent" },
@@ -74,14 +74,14 @@
           "component": "text",
           "name": "badge",
           "label": "Badge Number",
-          "value": "01",
+          "value": "",
           "valueType": "string"
         },
         {
           "component": "select",
           "name": "headerTheme",
           "label": "Preview Header Tint",
-          "value": "mint",
+          "value": "",
           "valueType": "string",
           "options": [
             { "name": "Mint Green", "value": "mint" },
@@ -109,49 +109,49 @@
           "component": "text",
           "name": "eyebrow",
           "label": "Eyebrow",
-          "value": "Conversational service",
+          "value": "",
           "valueType": "string"
         },
         {
           "component": "richtext",
           "name": "title",
           "label": "Card Title",
-          "value": "Conversational Service Experience on WhatsApp",
+          "value": "",
           "valueType": "string"
         },
         {
           "component": "richtext",
           "name": "description",
           "label": "Card Description",
-          "value": "Shift inbound support calls to WhatsApp so customers can get help through messaging.",
+          "value": "",
           "valueType": "string"
         },
         {
           "component": "text",
           "name": "stat1Value",
           "label": "Stat 1 Value",
-          "value": "65–70%",
+          "value": "",
           "valueType": "string"
         },
         {
           "component": "text",
           "name": "stat1Label",
           "label": "Stat 1 Label",
-          "value": "faster resolution",
+          "value": "",
           "valueType": "string"
         },
         {
           "component": "text",
           "name": "stat2Value",
           "label": "Stat 2 Value",
-          "value": "40%",
+          "value": "",
           "valueType": "string"
         },
         {
           "component": "text",
           "name": "stat2Label",
           "label": "Stat 2 Label",
-          "value": "lower support expenses",
+          "value": "",
           "valueType": "string"
         }
       ]
