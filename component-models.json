@@ -154,6 +154,156 @@
     ]
   },
   {
+    "id": "accelerator-cards",
+    "fields": [
+      {
+        "component": "text",
+        "name": "title",
+        "label": "Section / Block Title",
+        "value": "",
+        "valueType": "string"
+      },
+      {
+        "component": "reference",
+        "name": "bg",
+        "label": "Background Asset",
+        "value": "",
+        "valueType": "string",
+        "repeatable": false
+      },
+      {
+        "component": "select",
+        "name": "background",
+        "label": "Background Style",
+        "value": "transparent",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Transparent",
+            "value": "transparent"
+          },
+          {
+            "name": "Light",
+            "value": "light"
+          },
+          {
+            "name": "Dark",
+            "value": "dark"
+          },
+          {
+            "name": "Gradient",
+            "value": "gradient"
+          },
+          {
+            "name": "BG",
+            "value": "bg"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "accelerator-card",
+    "fields": [
+      {
+        "component": "text",
+        "name": "badge",
+        "label": "Badge Number",
+        "value": "01",
+        "valueType": "string"
+      },
+      {
+        "component": "select",
+        "name": "headerTheme",
+        "label": "Preview Header Tint",
+        "value": "mint",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Mint Green",
+            "value": "mint"
+          },
+          {
+            "name": "Soft Lavender",
+            "value": "lavender"
+          },
+          {
+            "name": "Soft Blue",
+            "value": "blue"
+          },
+          {
+            "name": "Dark Plum",
+            "value": "dark"
+          }
+        ]
+      },
+      {
+        "component": "reference",
+        "name": "image",
+        "label": "Preview Image",
+        "value": "",
+        "valueType": "string",
+        "repeatable": false
+      },
+      {
+        "component": "text",
+        "name": "imageAlt",
+        "label": "Image Alt Text",
+        "value": "",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "eyebrow",
+        "label": "Eyebrow",
+        "value": "Conversational service",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "title",
+        "label": "Card Title",
+        "value": "Conversational Service Experience on WhatsApp",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "description",
+        "label": "Card Description",
+        "value": "Shift inbound support calls to WhatsApp so customers can get help through messaging.",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "stat1Value",
+        "label": "Stat 1 Value",
+        "value": "65–70%",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "stat1Label",
+        "label": "Stat 1 Label",
+        "value": "faster resolution",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "stat2Value",
+        "label": "Stat 2 Value",
+        "value": "40%",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "stat2Label",
+        "label": "Stat 2 Label",
+        "value": "lower support expenses",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
     "id": "banner",
     "fields": [
       {

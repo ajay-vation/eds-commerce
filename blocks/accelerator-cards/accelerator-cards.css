@@ -1,0 +1,229 @@
+.accelerator-cards {
+  position: relative;
+}
+
+.accelerator-cards .accelerator-cards__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.accelerator-cards .accelerator-cards__bg-media,
+.accelerator-cards .accelerator-cards__bg-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.accelerator-cards .accelerator-cards__heading {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 2rem;
+  font-size: var(--heading-font-size-xl);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-color);
+}
+
+/* Container Background Variants */
+.accelerator-cards.accelerator-cards--bg-light {
+  background-color: #f8f9fc;
+  padding-block: 3rem;
+}
+
+.accelerator-cards.accelerator-cards--bg-dark {
+  background-color: #160922;
+  color: #fff;
+  padding-block: 3rem;
+}
+
+.accelerator-cards.accelerator-cards--bg-gradient {
+  background: linear-gradient(135deg, #f3f0ff 0%, #e8f5ee 100%);
+  padding-block: 3rem;
+}
+
+/* Responsive Card Grid */
+.accelerator-cards .accelerator-cards__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+@media (width >= 768px) {
+  .accelerator-cards .accelerator-cards__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (width >= 1100px) {
+  .accelerator-cards .accelerator-cards__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Individual Card */
+.accelerator-cards .accelerator-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 16px;
+  background-color: #fff;
+  border: 1px solid #e6e8f0;
+  overflow: hidden;
+  color: #111827;
+  box-shadow: 0 4px 16px rgb(17 24 39 / 4%);
+}
+
+/* Top Media Header & Floating Badge */
+.accelerator-cards .accelerator-card__header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  padding: 2.25rem 1.5rem 1.5rem;
+  background-color: #e7f4ec;
+}
+
+.accelerator-cards .accelerator-card__header--mint {
+  background-color: #e7f4ec;
+}
+
+.accelerator-cards .accelerator-card__header--lavender {
+  background-color: #efe9fb;
+}
+
+.accelerator-cards .accelerator-card__header--blue {
+  background-color: #e7f0fc;
+}
+
+.accelerator-cards .accelerator-card__header--dark {
+  background-color: #160922;
+}
+
+.accelerator-cards .accelerator-card__badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.15rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background-color: #fff;
+  border: 1px solid rgb(0 0 0 / 8%);
+  color: #111827;
+  font-size: var(--body-font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+
+.accelerator-cards .accelerator-card__media {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.accelerator-cards .accelerator-card__media picture,
+.accelerator-cards .accelerator-card__media img {
+  display: block;
+  max-width: 100%;
+  max-height: 210px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+/* Card Body */
+.accelerator-cards .accelerator-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 1.75rem;
+}
+
+.accelerator-cards .accelerator-card__eyebrow {
+  margin: 0 0 0.6rem;
+  font-size: var(--body-font-size-s);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--primary-color, #4338ca);
+}
+
+.accelerator-cards .accelerator-card__title {
+  margin: 0 0 0.75rem;
+  font-size: var(--heading-font-size-l);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #111827;
+}
+
+.accelerator-cards .accelerator-card__title p {
+  margin: 0;
+}
+
+.accelerator-cards .accelerator-card__description {
+  margin: 0 0 1.25rem;
+  font-size: var(--body-font-size-s);
+  line-height: 1.55;
+  color: #4b5563;
+}
+
+.accelerator-cards .accelerator-card__description p {
+  margin: 0 0 0.5rem;
+}
+
+.accelerator-cards .accelerator-card__description p:last-child {
+  margin-bottom: 0;
+}
+
+/* Divider & Bottom 2-Column Stats */
+.accelerator-cards .accelerator-card__divider {
+  width: 100%;
+  height: 1px;
+  margin: auto 0 1.25rem;
+  border: 0;
+  background-color: #e5e7eb;
+}
+
+.accelerator-cards .accelerator-card__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.accelerator-cards .accelerator-card__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.accelerator-cards .accelerator-card__stat-value {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--primary-color, #4338ca);
+}
+
+.accelerator-cards .accelerator-card__stat-label {
+  font-size: var(--body-font-size-s);
+  line-height: 1.35;
+  color: #374151;
+}
+
+.accelerator-cards .accelerator-card__stat-value p,
+.accelerator-cards .accelerator-card__stat-label p {
+  margin: 0;
+}
