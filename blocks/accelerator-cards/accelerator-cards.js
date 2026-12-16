@@ -1,3 +1,5 @@
+import { moveInstrumentation } from '../../scripts/scripts.js';
+
 function createEl(tag, className, ...children) {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -24,35 +26,6 @@ function getCellNodes(cell) {
   });
 }
 
-function copyInstrumentationFallback(fromEl, toEl) {
-  if (!fromEl || !toEl) return;
-  [...fromEl.attributes].forEach((attr) => {
-    if (attr.name.startsWith('data-aue-')) {
-      toEl.setAttribute(attr.name, attr.value);
-    }
-  });
-  const fromChildren = [...fromEl.children];
-  const toChildren = [...toEl.children];
-  fromChildren.forEach((child, idx) => {
-    if (toChildren[idx]) {
-      copyInstrumentationFallback(child, toChildren[idx]);
-    }
-  });
-}
-
-async function applyInstrumentation(fromEl, toEl) {
-  try {
-    const mod = await import('../../scripts/scripts.js');
-    if (typeof mod.moveInstrumentation === 'function') {
-      mod.moveInstrumentation(fromEl, toEl);
-      return;
-    }
-  } catch {
-    // Fallback to direct attribute copy if moveInstrumentation is not exported here
-  }
-  copyInstrumentationFallback(fromEl, toEl);
-}
-
 function buildStatItem(valueCell, labelCell) {
   const valueNodes = getCellNodes(valueCell);
   const labelNodes = getCellNodes(labelCell);
@@ -69,10 +42,10 @@ function buildStatItem(valueCell, labelCell) {
   return createEl('div', 'accelerator-card__stat', ...children);
 }
 
-function decorateCardRow(row, gridEl) {
+function decorateCardRow(row) {
   const cells = [...row.children];
 
-  // Expected order (image + imageAlt merged into 1 <picture> cell by EDS):
+  // In EDS xwalk, image + imageAlt collapse into 1 <picture> cell:
   // 0: badge | 1: headerTheme | 2: image (<picture>) | 3: eyebrow
   // 4: title | 5: description | 6: stat1Value | 7: stat1Label | 8: stat2Value | 9: stat2Label
   const badgeText = getCellText(cells[0]);
@@ -82,6 +55,7 @@ function decorateCardRow(row, gridEl) {
   const titleNodes = getCellNodes(cells[4]);
   const descriptionNodes = getCellNodes(cells[5]);
 
+  // 1. Tinted media header + floating pill badge
   const headerChildren = [];
   if (badgeText) {
     headerChildren.push(createEl('span', 'accelerator-card__badge', badgeText));
@@ -94,6 +68,7 @@ function decorateCardRow(row, gridEl) {
     : 'accelerator-card__header';
   const headerEl = createEl('div', headerClass, ...headerChildren);
 
+  // 2. Card body: eyebrow, title, description, divider, and 2-stat row
   const bodyChildren = [];
   if (eyebrowText) {
     bodyChildren.push(createEl('p', 'accelerator-card__eyebrow', eyebrowText));
@@ -109,7 +84,8 @@ function decorateCardRow(row, gridEl) {
   const stat2 = buildStatItem(cells[8], cells[9]);
   if (stat1 || stat2) {
     bodyChildren.push(createEl('hr', 'accelerator-card__divider'));
-    bodyChildren.push(createEl('div', 'accelerator-card__stats', ...[stat1, stat2].filter(Boolean)));
+    const statsChildren = [stat1, stat2].filter(Boolean);
+    bodyChildren.push(createEl('div', 'accelerator-card__stats', ...statsChildren));
   }
 
   const bodyEl = createEl('div', 'accelerator-card__body', ...bodyChildren);
@@ -119,8 +95,9 @@ function decorateCardRow(row, gridEl) {
     cardEl.classList.add(`accelerator-card--${themeValue}`);
   }
 
-  gridEl.append(cardEl);
-  applyInstrumentation(row, cardEl);
+  // Preserve Universal Editor instrumentation so child cards remain selectable/editable
+  moveInstrumentation(row, cardEl);
+  return cardEl;
 }
 
 export default function decorate(block) {
@@ -130,10 +107,10 @@ export default function decorate(block) {
   const gridEl = createEl('div', 'accelerator-cards__grid');
 
   rows.forEach((row) => {
-    const isCardItem = row.dataset.aueModel === 'accelerator-card'
-      || row.getAttribute('data-aue-model') === 'accelerator-card';
+    const isItem = row.dataset.aueModel === 'accelerator-card' || row.children.length > 2;
 
-    if (!isCardItem) {
+    if (!isItem) {
+      // Container-level row from accelerator-cards model (title, bg, background)
       const cell = row.firstElementChild;
       const text = getCellText(cell);
       const picture = cell?.querySelector('picture, img');
@@ -149,7 +126,8 @@ export default function decorate(block) {
       return;
     }
 
-    decorateCardRow(row, gridEl);
+    const cardEl = decorateCardRow(row);
+    gridEl.append(cardEl);
   });
 
   const nextChildren = [];
