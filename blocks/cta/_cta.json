@@ -1,0 +1,61 @@
+{
+  "definitions": [
+    {
+      "title": "CTA Button",
+      "id": "cta",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "CTA",
+              "model": "cta"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "cta",
+      "fields": [
+        { "component": "aem-content", "name": "link", "label": "Link" },
+        { "component": "text", "name": "linkText", "label": "Text" },
+        { "component": "text", "name": "linkTitle", "label": "Title" },
+        {
+          "component": "multiselect",
+          "name": "classes",
+          "label": "Variant / Size",
+          "options": [
+            { "name": "Primary", "value": "primary" },
+            { "name": "Secondary", "value": "secondary" },
+            { "name": "Accent", "value": "accent" },
+            { "name": "Primary Filled", "value": "primary-filled" },
+            { "name": "Primary Outline", "value": "primary-outline" },
+            { "name": "Secondary Filled", "value": "secondary-filled" },
+            { "name": "Secondary Outline", "value": "secondary-outline" },
+            { "name": "Tertiary Filled", "value": "tertiary-filled" },
+            { "name": "Tertiary Outline", "value": "tertiary-outline" },
+            { "name": "Ghost", "value": "ghost" },
+            { "name": "Text Link", "value": "text-link" },
+            { "name": "Inverse", "value": "inverse" },
+            { "name": "Danger", "value": "danger" },
+            { "name": "Small", "value": "sm" },
+            { "name": "Large", "value": "lg" }
+          ]
+        },
+        {
+          "component": "select",
+          "name": "target",
+          "label": "Open Link In",
+          "options": [
+            { "name": "Same Tab", "value": "_self" },
+            { "name": "New Tab", "value": "_blank" }
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": []
+}
