@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Buttons — Base, Variants & Sizes
+   ========================================================================== */
+
+/* Base Button */
+a.button:any-link,
+button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  margin: 0.75rem 0;
+  padding: 0.65rem 1.5rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size-s, 0.875rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  background-color: var(--link-color, #4338ca);
+  color: #fff;
+}
+
+a.button:hover,
+a.button:focus-visible,
+button:hover,
+button:focus-visible {
+  background-color: var(--link-hover-color, #3730a3);
+}
+
+a.button:disabled,
+button:disabled {
+  background-color: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* Primary Variants */
+a.button.primary-filled {
+  background-color: var(--primary-color, #4338ca);
+  color: #fff;
+  border-color: var(--primary-color, #4338ca);
+}
+
+a.button.primary-filled:hover {
+  background-color: #3730a3;
+  border-color: #3730a3;
+}
+
+a.button.primary-outline {
+  background-color: transparent;
+  color: var(--primary-color, #4338ca);
+  border-color: var(--primary-color, #4338ca);
+}
+
+a.button.primary-outline:hover {
+  background-color: var(--primary-color, #4338ca);
+  color: #fff;
+}
+
+/* Secondary Variants */
+a.button.secondary-filled {
+  background-color: #111827;
+  color: #fff;
+  border-color: #111827;
+}
+
+a.button.secondary-filled:hover {
+  background-color: #374151;
+  border-color: #374151;
+}
+
+a.button.secondary-outline {
+  background-color: transparent;
+  color: #111827;
+  border-color: #111827;
+}
+
+a.button.secondary-outline:hover {
+  background-color: #111827;
+  color: #fff;
+}
+
+/* Tertiary Variants */
+a.button.tertiary-filled {
+  background-color: #e0e7ff;
+  color: #3730a3;
+  border-color: #e0e7ff;
+}
+
+a.button.tertiary-filled:hover {
+  background-color: #c7d2fe;
+  border-color: #c7d2fe;
+}
+
+a.button.tertiary-outline {
+  background-color: transparent;
+  color: #4b5563;
+  border-color: #d1d5db;
+}
+
+a.button.tertiary-outline:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+  border-color: #9ca3af;
+}
+
+/* Ghost / Subtle */
+a.button.ghost {
+  background-color: transparent;
+  color: var(--primary-color, #4338ca);
+  border-color: transparent;
+}
+
+a.button.ghost:hover {
+  background-color: rgb(67 56 202 / 8%);
+}
+
+/* Text Link */
+a.button.text-link {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--primary-color, #4338ca);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+a.button.text-link:hover {
+  background-color: transparent;
+  color: #3730a3;
+}
+
+/* Inverse (for Dark Backgrounds) */
+a.button.inverse {
+  background-color: #fff;
+  color: #111827;
+  border-color: #fff;
+}
+
+a.button.inverse:hover {
+  background-color: #f3f4f6;
+  border-color: #f3f4f6;
+}
+
+/* Danger / Destructive */
+a.button.danger {
+  background-color: #dc2626;
+  color: #fff;
+  border-color: #dc2626;
+}
+
+a.button.danger:hover {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* Size Modifiers */
+a.button.sm {
+  padding: 0.4rem 1rem;
+  font-size: var(--body-font-size-xs, 0.75rem);
+}
+
+a.button.md {
+  padding: 0.65rem 1.5rem;
+  font-size: var(--body-font-size-s, 0.875rem);
+}
+
+a.button.lg {
+  padding: 0.85rem 2rem;
+  font-size: var(--body-font-size-m, 1rem);
+}

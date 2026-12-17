@@ -74,7 +74,7 @@ function decorateCardRow(row) {
     bodyChildren.push(createEl('p', 'accelerator-card__eyebrow', eyebrowText));
   }
   if (titleNodes.length > 0) {
-    bodyChildren.push(createEl('h3', 'accelerator-card__title', ...titleNodes));
+    bodyChildren.push(createEl('div', 'accelerator-card__title', ...titleNodes));
   }
   if (descriptionNodes.length > 0) {
     bodyChildren.push(createEl('div', 'accelerator-card__description', ...descriptionNodes));

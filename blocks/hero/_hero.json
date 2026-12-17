@@ -35,12 +35,20 @@
           "value": ""
         },
         {
+          "component": "text",
+          "name": "text",
+          "value": "",
+          "label": "Text",
+          "valueType": "string"
+        },
+        {
           "component": "richtext",
           "name": "text",
           "value": "",
           "label": "Text",
           "valueType": "string"
         }
+        
       ]
     }
   ],
