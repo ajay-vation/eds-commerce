@@ -16,38 +16,31 @@ const BUTTON_VARIANTS = new Set([
 
 const BUTTON_SIZES = new Set(['sm', 'md', 'lg']);
 
-/**
- * Applies authoring attributes/classes (variant, size, target) to a button link.
- * @param {HTMLAnchorElement} link
- */
 function applyAuthoringOptions(link) {
   const wrapper = link.closest('.button-wrapper, .button-container, p');
 
-  // Read variant from data-* attributes or wrapper/link classes (e.g., from UE/xwalk)
   const variant = link.dataset.linkType
     || link.dataset.variant
     || wrapper?.dataset.linkType
     || [...link.classList].find((cls) => BUTTON_VARIANTS.has(cls))
     || [...(wrapper?.classList || [])].find((cls) => BUTTON_VARIANTS.has(cls))
-    || '';
+    || 'primary-filled';
 
-  if (variant && BUTTON_VARIANTS.has(variant)) {
+  if (BUTTON_VARIANTS.has(variant)) {
     link.classList.add(variant);
   }
 
-  // Read size (sm, md, lg) from data-* or class list
   const size = link.dataset.linkSize
     || link.dataset.size
     || wrapper?.dataset.linkSize
     || [...link.classList].find((cls) => BUTTON_SIZES.has(cls))
     || [...(wrapper?.classList || [])].find((cls) => BUTTON_SIZES.has(cls))
-    || '';
+    || 'md';
 
-  if (size && BUTTON_SIZES.has(size)) {
+  if (BUTTON_SIZES.has(size)) {
     link.classList.add(size);
   }
 
-  // Handle target (_blank / _self) safely
   const target = link.dataset.linkTarget
     || wrapper?.dataset.linkTarget
     || link.getAttribute('target')
@@ -62,39 +55,30 @@ function applyAuthoringOptions(link) {
   }
 }
 
-/**
- * Decorates formatted links and authored button links as buttons.
- * @param {HTMLElement} main The main container element
- */
 export default function decorateButtons(main) {
+  console.log(main);
   if (!main) return;
 
   main.querySelectorAll('p a[href]').forEach((a) => {
-    a.title = a.title || a.textContent;
     const p = a.closest('p');
     const text = a.textContent.trim();
 
-    // Quick structural checks
-    if (a.querySelector('img') || p.textContent.trim() !== text) return;
+    if (a.querySelector('img') || !p || p.textContent.trim() !== text) return;
 
-    // Skip URL display links
+    // Skip raw URL text links like <a href="https://example.com">https://example.com</a>
     try {
-      if (new URL(a.href).href === new URL(text, window.location).href) return;
+      if (new URL(a.href, window.location.origin).href === new URL(text, window.location.origin).href) {
+        return;
+      }
     } catch { /* continue */ }
+
+    a.title = a.title || a.textContent;
 
     const strong = a.closest('strong');
     const em = a.closest('em');
-    const hasAuthoringMeta = a.hasAttribute('data-link-type')
-      || a.hasAttribute('data-link-size')
-      || a.hasAttribute('data-link-target')
-      || p.hasAttribute('data-link-type')
-      || p.hasAttribute('data-link-size');
 
-    // Require authored formatting or authoring metadata for buttonization
-    if (!strong && !em && !hasAuthoringMeta) return;
-
-    p.className = 'button-wrapper';
-    a.className = 'button';
+    p.classList.add('button-wrapper');
+    a.classList.add('button');
 
     if (strong && em) {
       a.classList.add('accent');
@@ -111,7 +95,6 @@ export default function decorateButtons(main) {
     applyAuthoringOptions(a);
   });
 
-  // Also enhance any links that already have .button from Universal Editor / blocks
   main.querySelectorAll('a.button').forEach((a) => {
     applyAuthoringOptions(a);
   });

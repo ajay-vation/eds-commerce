@@ -37,88 +37,19 @@
         {
           "component": "select",
           "name": "linkType",
-          "label": "Type / Variant",
-          "value": "",
+          "label": "Type",
           "options": [
             {
-              "name": "Default",
+              "name": "default",
               "value": ""
             },
             {
-              "name": "Primary Filled",
-              "value": "primary-filled"
+              "name": "primary",
+              "value": "primary"
             },
             {
-              "name": "Primary Outline",
-              "value": "primary-outline"
-            },
-            {
-              "name": "Secondary Filled",
-              "value": "secondary-filled"
-            },
-            {
-              "name": "Secondary Outline",
-              "value": "secondary-outline"
-            },
-            {
-              "name": "Tertiary Filled",
-              "value": "tertiary-filled"
-            },
-            {
-              "name": "Tertiary Outline",
-              "value": "tertiary-outline"
-            },
-            {
-              "name": "Ghost / Subtle",
-              "value": "ghost"
-            },
-            {
-              "name": "Text Link",
-              "value": "text-link"
-            },
-            {
-              "name": "Inverse / Light (Dark BG)",
-              "value": "inverse"
-            },
-            {
-              "name": "Danger / Destructive",
-              "value": "danger"
-            }
-          ]
-        },
-        {
-          "component": "select",
-          "name": "linkSize",
-          "label": "Size",
-          "value": "md",
-          "options": [
-            {
-              "name": "Small",
-              "value": "sm"
-            },
-            {
-              "name": "Medium",
-              "value": "md"
-            },
-            {
-              "name": "Large",
-              "value": "lg"
-            }
-          ]
-        },
-        {
-          "component": "select",
-          "name": "linkTarget",
-          "label": "Open Link In",
-          "value": "_self",
-          "options": [
-            {
-              "name": "Same Tab",
-              "value": "_self"
-            },
-            {
-              "name": "New Tab",
-              "value": "_blank"
+              "name": "secondary",
+              "value": "secondary"
             }
           ]
         }
