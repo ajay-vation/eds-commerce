@@ -23,7 +23,8 @@
       "persona",
       "partner-recognition",
       "banner",
-      "accelerator-cards"
+      "accelerator-cards",
+      "cta"
     ]
   },
   {
@@ -84,6 +85,8 @@
   },
   {
     "id": "section-header",
-    "components": []
+    "components": [
+      "cta"
+    ]
   }
 ]
