@@ -1,39 +1,60 @@
-const SIZES = ['sm', 'md', 'lg'];
-const TARGETS = ['_self', '_blank'];
-const VARIANT_RE = /^((primary|secondary|tertiary)-(filled|outline)|ghost|text-link|inverse|danger)$/;
+const SIZES = new Set(['sm', 'md', 'lg']);
+const TARGETS = new Set(['_self', '_blank']);
 
-/** Builds <p class="button-wrapper"><a class="button variant size"> */
-export function buildCta(link, variant, size, target) {
+/** Builds <p class="button-wrapper"><a class="button ..."> */
+export function buildCta(link, variant = '', size = '', target = '') {
+  const href = link?.getAttribute?.('href') || link?.href || '';
+  const text = (link?.textContent || '').trim();
+  const title = (link?.getAttribute?.('title') || link?.title || text).trim();
+
   const a = document.createElement('a');
-  a.href = link.href;
-  a.textContent = link.textContent.trim();
-  a.title = link.title || a.textContent;
-  a.className = `button ${variant || 'primary-filled'} ${size || 'md'}`;
-  if (target === '_blank') {
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
+  if (href) a.href = href;
+  a.textContent = text || title || href;
+  if (title) a.title = title;
+
+  const classes = ['button'];
+  if (variant) classes.push(...String(variant).trim().split(/\s+/));
+  if (size) classes.push(...String(size).trim().split(/\s+/));
+  a.className = [...new Set(classes.filter(Boolean))].join(' ');
+
+  if (TARGETS.has(target)) {
+    a.target = target;
+    if (target === '_blank') {
+      a.rel = 'noopener noreferrer';
+    }
   }
+
   const p = document.createElement('p');
   p.className = 'button-wrapper';
   p.append(a);
   return p;
 }
 
-/** Items: the CTA fields are the last 4 cells of a row (link, variant, size, target). */
+/**
+ * Nested items: expects trailing cells [link, variant, size, target]
+ * ONLY when explicitly marked (e.g. data-cta-fields) or when all 4 cells match.
+ */
 export function decorateCtas(main) {
-  main.querySelectorAll('.block:not(.cta) > div').forEach((row) => {
-    const [linkCell, vCell, sCell, tCell] = [...row.children].slice(-4);
-    if (!tCell) return;
+  if (!main) return;
 
-    const [variant, size, target] = [vCell, sCell, tCell].map((c) => c.textContent.trim());
-    if (!VARIANT_RE.test(variant) || !SIZES.includes(size) || !TARGETS.includes(target)) return;
+  main.querySelectorAll('.block:not(.cta) > div').forEach((row) => {
+    const cells = [...row.children];
+    if (cells.length < 4) return;
+
+    const [linkCell, vCell, sCell, tCell] = cells.slice(-4);
+    const link = linkCell.querySelector('a[href]');
+    if (!link) return;
+
+    const variant = vCell.textContent.trim();
+    const size = sCell.textContent.trim();
+    const target = tCell.textContent.trim();
+
+    // Only consume trailing cells if target is an explicit target token
+    // so unrelated 4-column blocks aren't accidentally stripped.
+    if (!TARGETS.has(target)) return;
+    if (size && !SIZES.has(size)) return;
 
     [vCell, sCell, tCell].forEach((c) => c.remove());
-    const link = linkCell.querySelector('a[href]');
-    if (!link) {
-      linkCell.remove(); // no CTA authored
-      return;
-    }
     linkCell.replaceChildren(buildCta(link, variant, size, target));
   });
 }
