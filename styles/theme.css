@@ -64,7 +64,7 @@
     --link-color: var(--accent-color);
     --link-hover-color: var(--accent-hover-color);
 
-    /* Component-level semantic tokens */
+    /* Component-level semantic tokens (10% Purple Primary, 30% Black/White Secondary) */
     --theme-border-color: var(--border-color);
     --theme-muted-color: var(--muted-color);
     --theme-badge-bg: var(--accent-subtle-color);
@@ -107,6 +107,7 @@
     --theme-button-primary-border: var(--accent-color);
     --theme-button-primary-hover-bg: var(--accent-hover-color);
     --theme-button-primary-text: var(--primary-color);
+    --theme-button-secondary-bg: transparent;
     --theme-button-secondary-border: var(--secondary-color);
     --theme-button-secondary-text: var(--secondary-color);
     --theme-button-secondary-hover-bg: rgb(17 17 17 / 6%);
@@ -141,9 +142,10 @@ main > .section[data-theme="light"] {
     --theme-badge-bg: rgb(203 106 255 / 18%);
     --theme-badge-text: var(--accent-light-color);
     --theme-button-primary-bg: var(--accent-color);
-    --theme-button-primary-border: var(--accent-bright-color);
+    --theme-button-primary-border: var(--accent-color);
     --theme-button-primary-hover-bg: var(--accent-bright-color);
     --theme-button-primary-text: var(--primary-color);
+    --theme-button-secondary-bg: transparent;
     --theme-button-secondary-border: var(--primary-color);
     --theme-button-secondary-text: var(--primary-color);
     --theme-button-secondary-hover-bg: rgb(255 255 255 / 10%);
@@ -175,9 +177,10 @@ main > .section[data-theme="dark"] {
     --theme-badge-bg: rgb(203 106 255 / 18%);
     --theme-badge-text: var(--accent-light-color);
     --theme-button-primary-bg: var(--accent-color);
-    --theme-button-primary-border: var(--accent-bright-color);
+    --theme-button-primary-border: var(--accent-color);
     --theme-button-primary-hover-bg: var(--accent-bright-color);
     --theme-button-primary-text: var(--primary-color);
+    --theme-button-secondary-bg: transparent;
     --theme-button-secondary-border: var(--primary-color);
     --theme-button-secondary-text: var(--primary-color);
     --theme-button-secondary-hover-bg: rgb(255 255 255 / 12%);
@@ -191,7 +194,7 @@ main > .section[data-theme="gradient"] {
     color: var(--text-color);
 }
 
-/* Brand / Accent Section Theme */
+/* Brand / Accent Section Theme (invert primary CTA to White on Purple) */
 main > .section.brand,
 main > .section[data-theme="brand"] {
     --background-color: var(--accent-color);
@@ -208,6 +211,7 @@ main > .section[data-theme="brand"] {
     --theme-button-primary-border: var(--primary-color);
     --theme-button-primary-hover-bg: var(--primary-hover-color);
     --theme-button-primary-text: var(--accent-color);
+    --theme-button-secondary-bg: transparent;
     --theme-button-secondary-border: var(--primary-color);
     --theme-button-secondary-text: var(--primary-color);
     --theme-button-secondary-hover-bg: rgb(255 255 255 / 12%);

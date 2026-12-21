@@ -20,7 +20,7 @@
 }
 
 .cta a.button:focus-visible {
-  outline: 3px solid var(--accent-color);
+  outline: 3px solid var(--link-color);
   outline-offset: 2px;
 }
 
@@ -34,11 +34,11 @@
   object-fit: contain;
 }
 
-/* ---------- Primary (White) ---------- */
+/* ---------- Primary (White on Dark/Brand; theme-aware via tokens) ---------- */
 .cta a.button.primary,
 .cta a.button.primary-filled {
   background: var(--primary-color);
-  border-color: var(--border-color);
+  border-color: var(--theme-border-color);
   color: var(--secondary-color);
 }
 
@@ -61,7 +61,7 @@
   color: var(--secondary-color);
 }
 
-/* ---------- Secondary (Black) ---------- */
+/* ---------- Secondary (Black / Theme-aware) ---------- */
 .cta a.button.secondary,
 .cta a.button.secondary-outline {
   background: transparent;
@@ -76,7 +76,7 @@
 
 .cta a.button.secondary-filled {
   background: var(--secondary-color);
-  border-color: var(--secondary-color);
+  border-color: var(--theme-border-color);
   color: var(--primary-color);
 }
 
@@ -103,8 +103,8 @@
 
 .cta a.button.accent-outline {
   background: transparent;
-  border-color: var(--accent-color);
-  color: var(--accent-color);
+  border-color: var(--link-color);
+  color: var(--link-color);
 }
 
 .cta a.button.accent-outline:hover {
