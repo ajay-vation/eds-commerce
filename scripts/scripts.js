@@ -10,7 +10,6 @@ import {
   loadSections,
   loadCSS,
 } from './aem.js';
-import { decorateCtas } from './cta.js';
 /**
  * Moves all the attributes from a given elmenet to another given element.
  * @param {Element} from the element to copy attributes from
@@ -129,7 +128,6 @@ export function decorateMain(main) {
   decorateSections(main);
   decorateBlocks(main);
   decorateButtons(main);
-  decorateCtas(main);
 }
 
 /**
