@@ -219,7 +219,7 @@
   font-weight: var(--font-weight-medium);
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--primary-color, #4338ca);
+  color: var(--accent-color, #4338ca);
 }
 
 .accelerator-cards .accelerator-card__stat-label {

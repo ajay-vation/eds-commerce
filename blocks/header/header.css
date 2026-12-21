@@ -776,7 +776,7 @@ html[data-theme="dark"] header nav .nav-tools .icon-search img {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background-color: var(--primary-color, #2563eb);
+    background-color: var(--accent-color, #2563eb);
     transform: translateX(0);
     transition:
         transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
@@ -822,7 +822,7 @@ html[data-theme="dark"] header nav .nav-tools .icon-search img {
 }
 
 .theme-switcher .theme-toggle[aria-checked="true"]::before {
-    background-color: var(--primary-light-color, #2563eb);
+    background-color: var(--accent-color, #2563eb);
     transform: translateX(28px);
 }
 
