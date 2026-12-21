@@ -1,21 +1,33 @@
 {
   "fields": [
-    { "component": "aem-content", "name": "ctaLink", "label": "CTA Link" },
-    { "component": "text", "name": "ctaLinkText", "label": "CTA Text" },
-    { "component": "text", "name": "ctaLinkTitle", "label": "CTA Title" },
+    {
+      "component": "aem-content",
+      "name": "ctaLink",
+      "label": "CTA Link"
+    },
+    {
+      "component": "text",
+      "name": "ctaLinkText",
+      "label": "CTA Text"
+    },
+    {
+      "component": "text",
+      "name": "ctaLinkTitle",
+      "label": "CTA Title"
+    },
     {
       "component": "select",
       "name": "ctaVariant",
       "label": "CTA Variant",
-      "value": "primary-filled",
+      "value": "accent-filled",
       "valueType": "string",
       "options": [
         { "name": "Primary Filled", "value": "primary-filled" },
         { "name": "Primary Outline", "value": "primary-outline" },
         { "name": "Secondary Filled", "value": "secondary-filled" },
         { "name": "Secondary Outline", "value": "secondary-outline" },
-        { "name": "Tertiary Filled", "value": "tertiary-filled" },
-        { "name": "Tertiary Outline", "value": "tertiary-outline" },
+        { "name": "Accent Filled", "value": "accent-filled" },
+        { "name": "Accent Outline", "value": "accent-outline" },
         { "name": "Ghost", "value": "ghost" },
         { "name": "Text Link", "value": "text-link" },
         { "name": "Inverse", "value": "inverse" },
@@ -44,6 +56,20 @@
         { "name": "Same Tab", "value": "_self" },
         { "name": "New Tab", "value": "_blank" }
       ]
+    },
+    {
+      "component": "reference",
+      "name": "ctaIconBefore",
+      "label": "Icon Before",
+      "valueType": "string",
+      "multi": false
+    },
+    {
+      "component": "reference",
+      "name": "ctaIconAfter",
+      "label": "Icon After",
+      "valueType": "string",
+      "multi": false
     }
   ]
 }

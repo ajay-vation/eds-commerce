@@ -2,7 +2,7 @@ const SIZES = new Set(['sm', 'md', 'lg']);
 const TARGETS = new Set(['_self', '_blank']);
 
 /** Builds <p class="button-wrapper"><a class="button ..."> */
-export function buildCta(link, variant = '', size = '', target = '') {
+export function buildCta(link, variant = '', size = '', target = '', { wrap = false } = {}) {
   const href = link?.getAttribute?.('href') || link?.href || '#';
   const text = (link?.textContent || '').trim() || href;
   const title = (link?.getAttribute?.('title') || link?.title || text).trim();
@@ -24,10 +24,12 @@ export function buildCta(link, variant = '', size = '', target = '') {
     a.target = target;
   }
 
-  const div = document.createElement('div');
-  div.className = 'button-wrapper';
-  div.append(a);
-  return div;
+  if (!wrap) return a;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'button-wrapper';
+  wrapper.append(a);
+  return wrapper;
 }
 
 /**

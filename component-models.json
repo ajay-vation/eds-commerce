@@ -612,7 +612,7 @@
         "component": "select",
         "name": "ctaVariant",
         "label": "CTA Variant",
-        "value": "primary-filled",
+        "value": "accent-filled",
         "valueType": "string",
         "options": [
           {
@@ -632,12 +632,12 @@
             "value": "secondary-outline"
           },
           {
-            "name": "Tertiary Filled",
-            "value": "tertiary-filled"
+            "name": "Accent Filled",
+            "value": "accent-filled"
           },
           {
-            "name": "Tertiary Outline",
-            "value": "tertiary-outline"
+            "name": "Accent Outline",
+            "value": "accent-outline"
           },
           {
             "name": "Ghost",
@@ -694,6 +694,20 @@
             "value": "_blank"
           }
         ]
+      },
+      {
+        "component": "reference",
+        "name": "ctaIconBefore",
+        "label": "Icon Before",
+        "valueType": "string",
+        "multi": false
+      },
+      {
+        "component": "reference",
+        "name": "ctaIconAfter",
+        "label": "Icon After",
+        "valueType": "string",
+        "multi": false
       }
     ]
   },

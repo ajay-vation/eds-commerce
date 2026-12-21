@@ -1,6 +1,9 @@
 /* ---------- Base ---------- */
 .cta a.button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   box-sizing: border-box;
   padding: 10px 24px;
   border: 2px solid transparent;
@@ -17,37 +20,48 @@
 }
 
 .cta a.button:focus-visible {
-  outline: 3px solid var(--link-color);
+  outline: 3px solid var(--accent-color);
   outline-offset: 2px;
 }
 
-/* ---------- Primary (theme-aware) ---------- */
+/* ---------- Icons (Before & After) ---------- */
+.cta a.button .icon,
+.cta a.button img,
+.cta a.button svg {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* ---------- Primary (White) ---------- */
 .cta a.button.primary,
 .cta a.button.primary-filled {
-  background: var(--theme-button-primary-bg);
-  border-color: var(--theme-button-primary-bg);
-  color: var(--theme-button-primary-text);
+  background: var(--primary-color);
+  border-color: var(--border-color);
+  color: var(--secondary-color);
 }
 
 .cta a.button.primary:hover,
 .cta a.button.primary-filled:hover {
-  background: var(--theme-button-primary-hover-bg);
-  border-color: var(--theme-button-primary-hover-bg);
+  background: var(--primary-hover-color);
+  border-color: var(--secondary-color);
+  color: var(--secondary-color);
 }
 
 .cta a.button.primary-outline {
   background: transparent;
-  border-color: var(--theme-button-primary-border);
-  color: var(--theme-button-primary-text);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
 }
 
 .cta a.button.primary-outline:hover {
-  background: var(--theme-button-primary-hover-bg);
-  color:var(--light-color)
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--secondary-color);
 }
 
-/* ---------- Secondary ---------- */
-/* legacy "secondary" (em) and secondary-outline use the theme secondary-button tokens */
+/* ---------- Secondary (Black) ---------- */
 .cta a.button.secondary,
 .cta a.button.secondary-outline {
   background: transparent;
@@ -63,47 +77,40 @@
 .cta a.button.secondary-filled {
   background: var(--secondary-color);
   border-color: var(--secondary-color);
-  color: var(--on-dark-text-color);
+  color: var(--primary-color);
 }
 
 .cta a.button.secondary-filled:hover {
   background: var(--secondary-hover-color);
   border-color: var(--secondary-hover-color);
+  color: var(--primary-color);
 }
 
-/* ---------- Accent ---------- */
-.cta a.button.accent {
+/* ---------- Accent (Purple - Main Brand CTA) ---------- */
+.cta a.button.accent,
+.cta a.button.accent-filled {
   background: var(--accent-color);
   border-color: var(--accent-color);
-  color: var(--on-dark-text-color);
+  color: var(--primary-color);
 }
 
-.cta a.button.accent:hover {
-  background: var(--primary-hover-color);
-  border-color: var(--primary-hover-color);
+.cta a.button.accent:hover,
+.cta a.button.accent-filled:hover {
+  background: var(--accent-hover-color);
+  border-color: var(--accent-hover-color);
+  color: var(--primary-color);
 }
 
-/* ---------- Tertiary (uses muted/border tokens, so it adapts per theme) ---------- */
-.cta a.button.tertiary-filled {
-  background: var(--theme-muted-color);
-  border-color: var(--theme-muted-color);
-  color: var(--background-color);
-}
-
-.cta a.button.tertiary-filled:hover {
-  background: var(--text-color);
-  border-color: var(--text-color);
-}
-
-.cta a.button.tertiary-outline {
+.cta a.button.accent-outline {
   background: transparent;
-  border-color: var(--theme-border-color);
-  color: var(--theme-muted-color);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
 }
 
-.cta a.button.tertiary-outline:hover {
-  border-color: var(--theme-muted-color);
-  color: var(--text-color);
+.cta a.button.accent-outline:hover {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--primary-color);
 }
 
 /* ---------- Ghost ---------- */
@@ -135,23 +142,24 @@
   text-decoration-thickness: 2px;
 }
 
-/* ---------- Inverse (best on dark / gradient sections) ---------- */
+/* ---------- Inverse (White pill with Purple text — best on Dark / Purple sections) ---------- */
 .cta a.button.inverse {
-  background: var(--light-color);
-  border-color: var(--light-color);
-  color: var(--primary-color);
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--accent-color);
 }
 
 .cta a.button.inverse:hover {
   background: transparent;
-  color: var(--light-color);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
 }
 
 /* ---------- Danger ---------- */
 .cta a.button.danger {
   background: var(--error-color);
   border-color: var(--error-color);
-  color: var(--light-color);
+  color: var(--primary-color);
 }
 
 .cta a.button.danger:hover {
@@ -163,16 +171,19 @@
 .cta a.button.sm {
   padding: 6px 14px;
   font-size: 14px;
+  gap: 6px;
 }
 
 .cta a.button.md {
   padding: 10px 24px;
   font-size: 16px;
+  gap: 8px;
 }
 
 .cta a.button.lg {
   padding: 14px 32px;
   font-size: 18px;
+  gap: 10px;
 }
 
 .cta a.button.text-link.sm,

@@ -3,13 +3,18 @@
    ========================================================================== */
 
 :root {
-    /* 1. Brand & Accent Palette */
-    --primary-color: #731e9d;
-    --primary-hover-color: #5b0e84;
-    --primary-light-color: #cb6aff;
-    --secondary-color: #2b3556;
-    --secondary-hover-color: #1e2640;
-    --accent-color: #9b3fd1;
+    /* 1. Brand & Accent Palette (Black, White & Purple) */
+    --primary-color: #ffffff;
+    --primary-hover-color: #f4f4f6;
+    --primary-light-color: #fafafa;
+
+    --secondary-color: #111111;
+    --secondary-hover-color: #26262a;
+
+    --accent-color: #731e9d;
+    --accent-hover-color: #5b0e84;
+    --accent-bright-color: #9b3fd1;
+    --accent-light-color: #cb6aff;
     --accent-subtle-color: #efe2f8;
 
     /* 2. Social Brand Palette */
@@ -19,12 +24,12 @@
     --instagram-color: #3f729b;
 
     /* 3. Surface & Neutral Palette */
-    --light-color: #fff;
-    --border-color: #e2e5ec;
-    --muted-color: #5a6270;
+    --light-color: var(--primary-color);
+    --border-color: #e2e2e6;
+    --muted-color: #5a5a64;
     --dark-color: #505050;
-    --dark-surface-color: #131313;
-    --dark-elevated-color: #1c1c24;
+    --dark-surface-color: var(--secondary-color);
+    --dark-elevated-color: #1c1c21;
 
     /* 4. Semantic Status Palette */
     --success-color: #198754;
@@ -36,40 +41,40 @@
     --info-color: #1d4ed8;
     --info-bg-color: #e8efff;
 
-    /* 5. Gradients */
+    /* 5. Gradients (Black + Purple Accent) */
     --radial-gradient-background: radial-gradient(
         circle at center,
-        #242e4c,
-        #000
+        #2b123a,
+        var(--secondary-color)
     );
     --gradient-background: linear-gradient(
         135deg,
-        #131313 0%,
-        #2b3556 55%,
-        var(--primary-color) 100%
+        var(--secondary-color) 0%,
+        #261433 55%,
+        var(--accent-color) 100%
     );
 
     /* 6. Active Semantic Surface & Content Tokens (Default = Light) */
-    --background-color: #fff;
-    --surface-color: #fff;
-    --surface-elevated-color: #f8f8f8;
-    --text-color: #131313;
-    --on-dark-text-color: #fff;
-    --on-dark-muted-color: #d6dbe8;
-    --link-color: var(--primary-color);
-    --link-hover-color: var(--primary-hover-color);
+    --background-color: var(--primary-color);
+    --surface-color: var(--primary-color);
+    --surface-elevated-color: var(--primary-light-color);
+    --text-color: var(--secondary-color);
+    --on-dark-text-color: var(--primary-color);
+    --on-dark-muted-color: #d4d4dc;
+    --link-color: var(--accent-color);
+    --link-hover-color: var(--accent-hover-color);
 
     /* Component-level semantic tokens */
     --theme-border-color: var(--border-color);
     --theme-muted-color: var(--muted-color);
-    --theme-badge-bg: rgb(115 30 157 / 12%);
-    --theme-badge-text: var(--primary-color);
-    --theme-button-primary-bg: var(--primary-color);
-    --theme-button-primary-border: var(--primary-color);
-    --theme-button-primary-hover-bg: var(--primary-hover-color);
+    --theme-badge-bg: var(--accent-subtle-color);
+    --theme-badge-text: var(--accent-color);
+    --theme-button-primary-bg: var(--accent-color);
+    --theme-button-primary-border: var(--accent-color);
+    --theme-button-primary-hover-bg: var(--accent-hover-color);
     --theme-button-primary-text: var(--primary-color);
-    --theme-button-secondary-bg: var(--secondary-color);
-    --theme-button-secondary-hover-bg: rgb(43 53 86 / 8%);
+    --theme-button-secondary-bg: transparent;
+    --theme-button-secondary-hover-bg: rgb(17 17 17 / 6%);
     --theme-button-secondary-border: var(--secondary-color);
     --theme-button-secondary-text: var(--secondary-color);
 
@@ -88,29 +93,30 @@
     main > .section[data-theme="light"],
     .theme-light
 ) {
-    --background-color: #fff;
-    --surface-color: #fff;
-    --surface-elevated-color: var(--light-color);
-    --text-color: #131313;
-    --theme-muted-color: #5a6270;
-    --theme-border-color: #e2e5ec;
-    --link-color: var(--primary-color);
-    --link-hover-color: var(--primary-hover-color);
-    --theme-badge-bg: rgb(115 30 157 / 12%);
-    --theme-badge-text: var(--primary-color);
-    --theme-button-primary-bg: var(--primary-color);
-    --theme-button-primary-hover-bg: var(--primary-hover-color);
+    --background-color: var(--primary-color);
+    --surface-color: var(--primary-color);
+    --surface-elevated-color: var(--primary-light-color);
+    --text-color: var(--secondary-color);
+    --theme-muted-color: var(--muted-color);
+    --theme-border-color: var(--border-color);
+    --link-color: var(--accent-color);
+    --link-hover-color: var(--accent-hover-color);
+    --theme-badge-bg: var(--accent-subtle-color);
+    --theme-badge-text: var(--accent-color);
+    --theme-button-primary-bg: var(--accent-color);
+    --theme-button-primary-border: var(--accent-color);
+    --theme-button-primary-hover-bg: var(--accent-hover-color);
     --theme-button-primary-text: var(--primary-color);
-    --theme-button-secondary-border: var(--primary-color);
-    --theme-button-secondary-text: var(--primary-color);
-    --theme-button-secondary-hover-bg: rgb(115 30 157 / 8%);
+    --theme-button-secondary-border: var(--secondary-color);
+    --theme-button-secondary-text: var(--secondary-color);
+    --theme-button-secondary-hover-bg: rgb(17 17 17 / 6%);
 }
 
 main > .section.light,
 main > .section.highlight,
 main > .section[data-background="light"],
 main > .section[data-theme="light"] {
-    --background-color: var(--light-color);
+    --background-color: var(--primary-color);
 
     background: var(--background-color);
     color: var(--text-color);
@@ -126,20 +132,21 @@ main > .section[data-theme="light"] {
 ) {
     --background-color: var(--dark-surface-color);
     --surface-color: var(--dark-elevated-color);
-    --surface-elevated-color: #242430;
+    --surface-elevated-color: #24242b;
     --text-color: var(--on-dark-text-color);
     --theme-muted-color: var(--on-dark-muted-color);
     --theme-border-color: rgb(255 255 255 / 16%);
-    --link-color: var(--primary-light-color);
-    --link-hover-color: #fff;
+    --link-color: var(--accent-light-color);
+    --link-hover-color: var(--primary-color);
     --theme-badge-bg: rgb(203 106 255 / 18%);
-    --theme-badge-text: var(--primary-light-color);
+    --theme-badge-text: var(--accent-light-color);
     --theme-button-primary-bg: var(--accent-color);
-    --theme-button-primary-hover-bg: var(--primary-color);
+    --theme-button-primary-border: var(--accent-bright-color);
+    --theme-button-primary-hover-bg: var(--accent-bright-color);
     --theme-button-primary-text: var(--primary-color);
-    --theme-button-secondary-border: var(--primary-light-color);
-    --theme-button-secondary-text: var(--primary-light-color);
-    --theme-button-secondary-hover-bg: rgb(203 106 255 / 12%);
+    --theme-button-secondary-border: var(--primary-color);
+    --theme-button-secondary-text: var(--primary-color);
+    --theme-button-secondary-hover-bg: rgb(255 255 255 / 10%);
 }
 
 main > .section.dark,
@@ -157,21 +164,22 @@ main > .section[data-theme="dark"] {
     main > .section[data-theme="gradient"],
     .theme-gradient
 ) {
-    --background-color: #131313;
-    --surface-color: rgb(28 28 36 / 82%);
-    --surface-elevated-color: rgb(43 53 86 / 75%);
+    --background-color: var(--secondary-color);
+    --surface-color: rgb(28 28 33 / 82%);
+    --surface-elevated-color: rgb(38 20 51 / 78%);
     --text-color: var(--on-dark-text-color);
     --theme-muted-color: var(--on-dark-muted-color);
     --theme-border-color: rgb(255 255 255 / 18%);
-    --link-color: var(--primary-light-color);
-    --link-hover-color: #fff;
-    --theme-badge-bg: rgb(255 255 255 / 14%);
-    --theme-badge-text: #fff;
-    --theme-button-primary-bg: var(--primary-color);
-    --theme-button-primary-hover-bg: var(--primary-hover-color);
-    --theme-button-primary-text: #fff;
-    --theme-button-secondary-border: #fff;
-    --theme-button-secondary-text: #fff;
+    --link-color: var(--accent-light-color);
+    --link-hover-color: var(--primary-color);
+    --theme-badge-bg: rgb(203 106 255 / 18%);
+    --theme-badge-text: var(--accent-light-color);
+    --theme-button-primary-bg: var(--accent-color);
+    --theme-button-primary-border: var(--accent-bright-color);
+    --theme-button-primary-hover-bg: var(--accent-bright-color);
+    --theme-button-primary-text: var(--primary-color);
+    --theme-button-secondary-border: var(--primary-color);
+    --theme-button-secondary-text: var(--primary-color);
     --theme-button-secondary-hover-bg: rgb(255 255 255 / 12%);
 }
 
@@ -183,8 +191,27 @@ main > .section[data-theme="gradient"] {
     color: var(--text-color);
 }
 
+/* Brand / Accent Section Theme */
 main > .section.brand,
 main > .section[data-theme="brand"] {
+    --background-color: var(--accent-color);
+    --surface-color: var(--accent-hover-color);
+    --surface-elevated-color: var(--accent-bright-color);
+    --text-color: var(--primary-color);
+    --theme-muted-color: var(--accent-subtle-color);
+    --theme-border-color: rgb(255 255 255 / 22%);
+    --link-color: var(--primary-color);
+    --link-hover-color: var(--accent-subtle-color);
+    --theme-badge-bg: rgb(255 255 255 / 16%);
+    --theme-badge-text: var(--primary-color);
+    --theme-button-primary-bg: var(--primary-color);
+    --theme-button-primary-border: var(--primary-color);
+    --theme-button-primary-hover-bg: var(--primary-hover-color);
+    --theme-button-primary-text: var(--accent-color);
+    --theme-button-secondary-border: var(--primary-color);
+    --theme-button-secondary-text: var(--primary-color);
+    --theme-button-secondary-hover-bg: rgb(255 255 255 / 12%);
+
     background: var(--background-color);
     color: var(--text-color);
 }
