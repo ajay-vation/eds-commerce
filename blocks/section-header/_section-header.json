@@ -67,14 +67,10 @@
           "name": "classes_custom",
           "label": "Custom CSS Class(es)",
           "valueType": "string"
-        }
+        },
+        { "...": "../../models/_cta-fields.json#/fields" }
       ]
     }
   ],
-  "filters": [
-    {
-      "id": "section-header",
-      "components": ["cta"]
-    }
-  ]
+  "filters": []
 }
