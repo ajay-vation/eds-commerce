@@ -72,5 +72,5 @@
       ]
     }
   ],
-  "filters": []
+  "filters": [{ "id": "section-header", "components": ["cta-item"] }]
 }

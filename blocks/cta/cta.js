@@ -7,48 +7,14 @@ function normalizeHref(value) {
   return `https://${trimmed}`;
 }
 
-function getIconElement(row, className) {
-  if (!row) return null;
-
-  const existingImg = row.querySelector('img');
-  if (existingImg) {
-    const img = existingImg.cloneNode(true);
-    img.classList.add('icon', className);
-    img.alt = img.alt || '';
-    img.setAttribute('aria-hidden', 'true');
-    return img;
-  }
-
-  const link = row.querySelector('a[href]');
-  const src = link?.getAttribute('href') || row.textContent?.trim() || '';
-  if (!src) return null;
-
-  const img = document.createElement('img');
-  img.src = src;
-  img.alt = '';
-  img.setAttribute('aria-hidden', 'true');
-  img.className = `icon ${className}`;
-  return img;
-}
-
 export default function decorate(block) {
   try {
-    const rows = [...block.children];
-    const [
-      linkRow,
-      variantRow,
-      sizeRow,
-      targetRow,
-      iconBeforeRow,
-      iconAfterRow,
-    ] = rows;
+    const [linkRow, variantRow, sizeRow, targetRow, iconBeforeRow, iconAfterRow] = [...block.children];
     const txt = (row) => row?.textContent?.trim() || '';
 
     const existingLink = linkRow?.querySelector('a[href]');
-    const rawHref = existingLink?.getAttribute('href') || txt(linkRow);
-    const href = normalizeHref(rawHref);
-
-    if (!href) return; // keep editable in Author instead of deleting the block
+    const href = normalizeHref(existingLink?.getAttribute('href') || txt(linkRow));
+    if (!href) return;
 
     const linkSource = existingLink || (() => {
       const a = document.createElement('a');
@@ -57,23 +23,9 @@ export default function decorate(block) {
       return a;
     })();
 
-    const cta = buildCta(
-      linkSource,
-      txt(variantRow),
-      txt(sizeRow),
-      txt(targetRow),
+    block.replaceChildren(
+      buildCta(linkSource, txt(variantRow), txt(sizeRow), txt(targetRow), iconBeforeRow, iconAfterRow),
     );
-
-    const anchor = cta.matches?.('a.button') ? cta : cta.querySelector('a.button');
-    if (anchor) {
-      const iconBefore = getIconElement(iconBeforeRow, 'icon-before');
-      const iconAfter = getIconElement(iconAfterRow, 'icon-after');
-
-      if (iconBefore) anchor.prepend(iconBefore);
-      if (iconAfter) anchor.append(iconAfter);
-    }
-
-    block.replaceChildren(cta);
   } catch (err) {
     // eslint-disable-next-line no-console
     console.warn('CTA decorate failed, keeping authored rows:', err);

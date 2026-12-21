@@ -286,6 +286,21 @@
           }
         },
         {
+          "title": "CTA Button",
+          "id": "cta-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "CTA",
+                  "model": "cta"
+                }
+              }
+            }
+          }
+        },
+        {
           "title": "Feature List",
           "id": "feature-list",
           "plugins": {
