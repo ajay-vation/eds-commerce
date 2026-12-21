@@ -1,8 +1,5 @@
-import { buildCtaGroup } from '../../scripts/cta.js';
-
 const BLOCK_CLASS = 'section-header';
 const VARIANTS = ['left', 'center', 'split'];
-const CONTENT_ROWS = 3; // category, title, description
 
 function createEl(tag, className, ...children) {
   const el = document.createElement(tag);
@@ -12,7 +9,7 @@ function createEl(tag, className, ...children) {
 }
 
 function getVariant(block) {
-  const classes = Array.from(block.classList).map((c) => c.toLowerCase());
+  const classes = [...block.classList].map((c) => c.toLowerCase());
   return VARIANTS.find((v) => classes.includes(v) || classes.includes(`${BLOCK_CLASS}--${v}`)) || 'left';
 }
 
@@ -20,45 +17,37 @@ function getCell(row) {
   return row?.firstElementChild || row || null;
 }
 
-function hasRichContent(cell) {
-  if (!cell) return false;
-  return Boolean(cell.textContent?.trim() || cell.querySelector('img, svg, a, picture'));
-}
-
-function isCtaItemRow(row) {
-  if (!row || row.nodeType !== Node.ELEMENT_NODE) return false;
-  const model = row.getAttribute('data-aue-model') || row.dataset?.aueModel;
-  if (model === 'cta-item' || model === 'cta') return true;
-  if (row.querySelector('[data-aue-model="cta-item"], [data-aue-model="cta"]')) return true;
-  return Boolean(row.querySelector('a[href]'));
-}
-
-function copyAueAttrs(source, target) {
-  if (!source?.attributes || !target) return;
-  Array.from(source.attributes)
-    .filter(({ name }) => name.startsWith('data-aue-'))
-    .forEach(({ name, value }) => target.setAttribute(name, value));
+function getHref(cell) {
+  if (!cell) return '';
+  const anchor = cell.querySelector('a[href]');
+  if (anchor) return anchor.getAttribute('href')?.trim() || '';
+  const raw = cell.textContent?.trim() || '';
+  if (!raw) return '';
+  if (/^(https?:\/\/|\/|mailto:|tel:|#)/i.test(raw)) return raw;
+  if (/^www\./i.test(raw)) return `https://${raw}`;
+  return '';
 }
 
 export default function decorate(block) {
-  if (block.dataset.sectionHeaderDecorated === 'true') return;
-
-  const allRows = Array.from(block.children);
-  if (!allRows.length) return;
-
-  const ctaRows = allRows.filter(isCtaItemRow);
-  const contentRows = allRows.filter((row) => !ctaRows.includes(row)).slice(0, CONTENT_ROWS);
+  const rows = [...block.children];
+  if (!rows.length) return;
 
   const variant = getVariant(block);
   block.classList.add(`${BLOCK_CLASS}--${variant}`);
 
-  const eyebrowCell = getCell(contentRows[0]);
-  const headingCell = getCell(contentRows[1]);
-  const descriptionCell = getCell(contentRows[2]);
+  // 0: Eyebrow | 1: Heading | 2: Description | 3: CTA Label | 4: CTA Link
+  const eyebrowCell = getCell(rows[0]);
+  const headingCell = getCell(rows[1]);
+  const descriptionCell = getCell(rows[2]);
+  const ctaLabelCell = getCell(rows[3]);
+  const ctaLinkCell = getCell(rows[4]);
 
   const eyebrowText = eyebrowCell?.textContent?.trim() || '';
   const headingEl = headingCell?.querySelector('h1, h2, h3, h4, h5, h6') || null;
   const headingText = headingCell?.textContent?.trim() || '';
+  const hasDescription = Boolean(descriptionCell?.textContent?.trim());
+  const ctaLabel = ctaLabelCell?.textContent?.trim() || '';
+  const ctaHref = getHref(ctaLinkCell);
 
   const contentWrap = createEl('div', `${BLOCK_CLASS}__content`);
 
@@ -73,35 +62,24 @@ export default function decorate(block) {
     contentWrap.append(createEl('h2', `${BLOCK_CLASS}__title`, headingText));
   }
 
-  if (hasRichContent(descriptionCell)) {
-    const descNodes = Array.from(descriptionCell.childNodes).filter((node) => {
-      if (node.nodeType === Node.TEXT_NODE) return node.textContent.trim().length > 0;
-      if (node.tagName === 'P' && !node.textContent.trim() && !node.querySelector('img, svg, a, picture')) {
-        return false;
-      }
-      return true;
-    });
-    if (descNodes.length) {
-      contentWrap.append(createEl('div', `${BLOCK_CLASS}__description`, ...descNodes));
-    }
+  if (hasDescription) {
+    contentWrap.append(createEl('div', `${BLOCK_CLASS}__description`, ...descriptionCell.childNodes));
   }
 
   const inner = createEl('div', `${BLOCK_CLASS}__inner`, contentWrap);
 
-  if (ctaRows.length) {
-    const isAuthoring = Boolean(
-      block.closest('[data-aue-resource], [data-aue-model]') || document.querySelector('[data-aue-resource]'),
-    );
-    const ctaGroup = buildCtaGroup(ctaRows, { preserveEmpty: isAuthoring });
-    const wrappers = Array.from(ctaGroup.children);
-    ctaRows.forEach((row, idx) => {
-      if (wrappers[idx]) copyAueAttrs(row, wrappers[idx]);
-    });
-    if (wrappers.length) {
-      inner.append(createEl('div', `${BLOCK_CLASS}__actions`, ctaGroup));
+  if (ctaHref || ctaLabel) {
+    const label = ctaLabel || 'Learn more';
+    const ctaEl = ctaHref
+      ? createEl('a', `button primary ${BLOCK_CLASS}__cta`, label)
+      : createEl('span', `button primary ${BLOCK_CLASS}__cta`, label);
+
+    if (ctaHref) {
+      ctaEl.href = ctaHref;
     }
+
+    inner.append(createEl('div', `${BLOCK_CLASS}__actions`, ctaEl));
   }
 
-  block.dataset.sectionHeaderDecorated = 'true';
   block.replaceChildren(inner);
 }

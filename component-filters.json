@@ -85,8 +85,6 @@
   },
   {
     "id": "section-header",
-    "components": [
-      "cta-item"
-    ]
+    "components": []
   }
 ]

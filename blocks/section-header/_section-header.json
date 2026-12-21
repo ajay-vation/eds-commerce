@@ -7,7 +7,6 @@
         "xwalk": {
           "page": {
             "resourceType": "core/franklin/components/block/v1/block",
-            "container": true,
             "template": {
               "name": "Section Header",
               "model": "section-header",
@@ -22,9 +21,36 @@
     {
       "id": "section-header",
       "fields": [
-        { "component": "text", "name": "category", "label": "Category", "valueType": "string" },
-        { "component": "richtext", "name": "title", "label": "Title", "valueType": "string" },
-        { "component": "richtext", "name": "description", "label": "Description", "valueType": "string" },
+        {
+          "component": "text",
+          "name": "category",
+          "label": "Category",
+          "valueType": "string"
+        },
+        {
+          "component": "richtext",
+          "name": "title",
+          "label": "Title",
+          "valueType": "string"
+        },
+        {
+          "component": "richtext",
+          "name": "description",
+          "label": "Description",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
+          "name": "ctaLabel",
+          "label": "CTA Label",
+          "valueType": "string"
+        },
+        {
+          "component": "aem-content",
+          "name": "ctaLink",
+          "label": "CTA Link",
+          "valueType": "string"
+        },
         {
           "component": "select",
           "name": "classes",
@@ -36,11 +62,19 @@
             { "name": "Split (Content Left, CTA Right)", "value": "split" }
           ]
         },
-        { "component": "text", "name": "classes_custom", "label": "Custom CSS Class(es)", "valueType": "string" }
+        {
+          "component": "text",
+          "name": "classes_custom",
+          "label": "Custom CSS Class(es)",
+          "valueType": "string"
+        }
       ]
     }
   ],
   "filters": [
-    { "id": "section-header", "components": ["cta-item"] }
+    {
+      "id": "section-header",
+      "components": []
+    }
   ]
 }

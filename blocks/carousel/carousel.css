@@ -199,7 +199,7 @@
     justify-content: center;
     width: 48px;
     height: 48px;
-    background-color: var(--primary-light-color);
+    background-color: var(--accent-color);
     transition: background-color 0.2s ease;
 }
 
@@ -217,7 +217,7 @@
 
 .carousel .carousel__control:hover .icon,
 .carousel .carousel__control:focus-visible .icon {
-    background-color: var(--primary-hover-color);
+    background-color: var(--accent-color);
 }
 
 .carousel__control:hover {
@@ -357,7 +357,7 @@
     font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
     font-size: 700px;
     line-height: 0.75;
-    color: var(--primary-color);
+    color: var(--accent-color);
     margin-right: 24px;
     user-select: none;
 }
@@ -451,7 +451,7 @@
 }
 
 [data-background="light"] .carousel__dot--active {
-    background-color: var(--primary-light-color);
+    background-color: var(--accent-color);
 }
 
 /* Multi */
@@ -600,7 +600,7 @@
     border-radius: 0 !important;
     width: 100%;
     justify-content: space-between !important;
-    color: var(--primary-light-color) !important;
+    color: var(--accent-color) !important;
 }
 
 .carousel--multi .carousel__item-cta:hover {
