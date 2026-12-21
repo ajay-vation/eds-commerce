@@ -9,8 +9,7 @@
             "resourceType": "core/franklin/components/block/v1/block",
             "template": {
               "name": "Section Header",
-              "model": "section-header",
-              "filter": "section-header"
+              "model": "section-header"
             }
           }
         }
@@ -40,18 +39,6 @@
           "valueType": "string"
         },
         {
-          "component": "text",
-          "name": "ctaLabel",
-          "label": "CTA Label",
-          "valueType": "string"
-        },
-        {
-          "component": "aem-content",
-          "name": "ctaLink",
-          "label": "CTA Link",
-          "valueType": "string"
-        },
-        {
           "component": "select",
           "name": "classes",
           "label": "Layout / Style Variant",
@@ -72,5 +59,5 @@
       ]
     }
   ],
-  "filters": [{ "id": "section-header", "components": ["cta-item"] }]
+  "filters": []
 }

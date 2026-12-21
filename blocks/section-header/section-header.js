@@ -21,8 +21,10 @@ export default function decorate(block) {
   const allRows = [...block.children];
   if (!allRows.length) return;
 
-  const ctaRows = allRows.filter((r) => r.classList.contains('cta-item'));
-  const rows = allRows.filter((r) => !r.classList.contains('cta-item'));
+  // grab the finished button before the DOM is rebuilt
+  const cta = block.querySelector('.cta-item .button-wrapper');
+  const ctaRow = cta?.closest('.block > div');
+  const rows = allRows.filter((r) => r !== ctaRow);
 
   const variant = getVariant(block);
   block.classList.add(`${BLOCK_CLASS}--${variant}`);
@@ -56,9 +58,8 @@ export default function decorate(block) {
 
   const inner = createEl('div', `${BLOCK_CLASS}__inner`, contentWrap);
 
-  if (ctaRows.length) {
-    // keep each CTA row as its own wrapper, grouped in one actions container
-    inner.append(createEl('div', `${BLOCK_CLASS}__actions`, ...ctaRows));
+  if (cta) {
+    inner.append(createEl('div', `${BLOCK_CLASS}__actions`, cta));
   }
 
   block.replaceChildren(inner);

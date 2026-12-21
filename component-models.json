@@ -972,18 +972,6 @@
         "valueType": "string"
       },
       {
-        "component": "text",
-        "name": "ctaLabel",
-        "label": "CTA Label",
-        "valueType": "string"
-      },
-      {
-        "component": "aem-content",
-        "name": "ctaLink",
-        "label": "CTA Link",
-        "valueType": "string"
-      },
-      {
         "component": "select",
         "name": "classes",
         "label": "Layout / Style Variant",

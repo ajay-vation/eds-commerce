@@ -1,6 +1,6 @@
 const SIZES = ['sm', 'md', 'lg'];
 const TARGETS = ['_self', '_blank'];
-const VARIANT_RE = /^((primary|secondary|tertiary)-(filled|outline)|ghost|text-link|inverse|danger)$/;
+const VARIANT_RE = /^((primary|secondary|accent)-(filled|outline)|ghost|text-link|inverse|danger)$/;
 
 export function getIconElement(cell, className) {
   if (!cell) return null;
@@ -28,7 +28,7 @@ export function buildCta(link, variant, size, target, iconBeforeCell, iconAfterC
   a.href = link.href;
   a.textContent = link.textContent.trim();
   a.title = link.title || a.textContent;
-  a.className = `button ${variant || 'primary-filled'} ${size || 'md'}`;
+  a.className = `button ${variant || 'accent-filled'} ${size || 'md'}`;
   if (target === '_blank') {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -44,26 +44,30 @@ export function buildCta(link, variant, size, target, iconBeforeCell, iconAfterC
   return p;
 }
 
-/** Item rows: CTA fields are the last 6 cells (link, variant, size, target, icon before, icon after). */
+/** Blocks/items with CTA fields: find the variant cell, the link cell is the one before it. */
 export function decorateCtas(main) {
   main.querySelectorAll('.block:not(.cta) > div').forEach((row) => {
-    const cells = [...row.children].slice(-6);
-    if (cells.length < 6) return;
-    const [linkCell, vCell, sCell, tCell, ibCell, iaCell] = cells;
+    const all = [...row.children];
+    const vIdx = all.findIndex((c) => VARIANT_RE.test(c.textContent.trim()));
+    if (vIdx < 1) return;
 
-    const [variant, size, target] = [vCell, sCell, tCell].map((c) => c.textContent.trim());
-    if (!VARIANT_RE.test(variant) || !SIZES.includes(size) || !TARGETS.includes(target)) return;
+    const [linkCell, vCell, sCell, tCell, ibCell, iaCell] = all.slice(vIdx - 1, vIdx + 5);
+    const variant = vCell.textContent.trim();
+    const size = sCell?.textContent.trim();
+    const target = tCell?.textContent.trim();
+    if (!SIZES.includes(size) || !TARGETS.includes(target)) return;
 
+    const consumed = [vCell, sCell, tCell, ibCell, iaCell].filter(Boolean);
     const link = linkCell.querySelector('a[href]');
     if (!link) {
-      cells.forEach((c) => c.remove());
-      if (!row.children.length) row.remove();
+      linkCell.remove();
+      consumed.forEach((c) => c.remove());
       return;
     }
 
     const cta = buildCta(link, variant, size, target, ibCell, iaCell);
-    [vCell, sCell, tCell, ibCell, iaCell].forEach((c) => c.remove());
+    consumed.forEach((c) => c.remove());
     linkCell.replaceChildren(cta);
-    row.classList.add('cta-item');
+    linkCell.classList.add('cta-item');
   });
 }
