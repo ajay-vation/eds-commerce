@@ -65,11 +65,13 @@
     --theme-badge-bg: rgb(115 30 157 / 12%);
     --theme-badge-text: var(--primary-color);
     --theme-button-primary-bg: var(--primary-color);
+    --theme-button-primary-border: var(--primary-color);
     --theme-button-primary-hover-bg: var(--primary-hover-color);
-    --theme-button-primary-text: #fff;
-    --theme-button-secondary-border: var(--primary-color);
-    --theme-button-secondary-text: var(--primary-color);
-    --theme-button-secondary-hover-bg: var(--light-color);
+    --theme-button-primary-text: var(--primary-color);
+    --theme-button-secondary-bg: var(--secondary-color);
+    --theme-button-secondary-hover-bg: rgb(43 53 86 / 8%);
+    --theme-button-secondary-border: var(--secondary-color);
+    --theme-button-secondary-text: var(--secondary-color);
 
     /* 7. Shared Shape Tokens */
     --radius-sm: 6px;
@@ -98,10 +100,10 @@
     --theme-badge-text: var(--primary-color);
     --theme-button-primary-bg: var(--primary-color);
     --theme-button-primary-hover-bg: var(--primary-hover-color);
-    --theme-button-primary-text: #fff;
+    --theme-button-primary-text: var(--primary-color);
     --theme-button-secondary-border: var(--primary-color);
     --theme-button-secondary-text: var(--primary-color);
-    --theme-button-secondary-hover-bg: var(--light-color);
+    --theme-button-secondary-hover-bg: rgb(115 30 157 / 8%);
 }
 
 main > .section.light,
@@ -133,11 +135,11 @@ main > .section[data-theme="light"] {
     --theme-badge-bg: rgb(203 106 255 / 18%);
     --theme-badge-text: var(--primary-light-color);
     --theme-button-primary-bg: var(--accent-color);
-    --theme-button-primary-hover-bg: var(--primary-light-color);
-    --theme-button-primary-text: #fff;
+    --theme-button-primary-hover-bg: var(--primary-color);
+    --theme-button-primary-text: var(--primary-color);
     --theme-button-secondary-border: var(--primary-light-color);
     --theme-button-secondary-text: var(--primary-light-color);
-    --theme-button-secondary-hover-bg: rgb(255 255 255 / 8%);
+    --theme-button-secondary-hover-bg: rgb(203 106 255 / 12%);
 }
 
 main > .section.dark,

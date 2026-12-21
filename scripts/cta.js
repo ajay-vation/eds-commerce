@@ -3,31 +3,31 @@ const TARGETS = new Set(['_self', '_blank']);
 
 /** Builds <p class="button-wrapper"><a class="button ..."> */
 export function buildCta(link, variant = '', size = '', target = '') {
-  const href = link?.getAttribute?.('href') || link?.href || '';
-  const text = (link?.textContent || '').trim();
+  const href = link?.getAttribute?.('href') || link?.href || '#';
+  const text = (link?.textContent || '').trim() || href;
   const title = (link?.getAttribute?.('title') || link?.title || text).trim();
 
   const a = document.createElement('a');
-  if (href) a.href = href;
-  a.textContent = text || title || href;
-  if (title) a.title = title;
+  a.href = href;
+  a.textContent = text;
+  a.title = title;
 
   const classes = ['button'];
   if (variant) classes.push(...String(variant).trim().split(/\s+/));
   if (size) classes.push(...String(size).trim().split(/\s+/));
   a.className = [...new Set(classes.filter(Boolean))].join(' ');
 
-  if (TARGETS.has(target)) {
+  if (target === '_blank') {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  } else if (target) {
     a.target = target;
-    if (target === '_blank') {
-      a.rel = 'noopener noreferrer';
-    }
   }
 
-  const p = document.createElement('p');
-  p.className = 'button-wrapper';
-  p.append(a);
-  return p;
+  const div = document.createElement('div');
+  div.className = 'button-wrapper';
+  div.append(a);
+  return div;
 }
 
 /**
