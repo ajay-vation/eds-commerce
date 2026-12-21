@@ -595,36 +595,26 @@
     "fields": [
       {
         "component": "aem-content",
-        "name": "link",
-        "label": "Link"
+        "name": "ctaLink",
+        "label": "CTA Link"
       },
       {
         "component": "text",
-        "name": "linkText",
-        "label": "Text"
+        "name": "ctaLinkText",
+        "label": "CTA Text"
       },
       {
         "component": "text",
-        "name": "linkTitle",
-        "label": "Title"
+        "name": "ctaLinkTitle",
+        "label": "CTA Title"
       },
       {
-        "component": "multiselect",
-        "name": "classes",
-        "label": "Variant / Size",
+        "component": "select",
+        "name": "ctaVariant",
+        "label": "CTA Variant",
+        "value": "primary-filled",
+        "valueType": "string",
         "options": [
-          {
-            "name": "Primary",
-            "value": "primary"
-          },
-          {
-            "name": "Secondary",
-            "value": "secondary"
-          },
-          {
-            "name": "Accent",
-            "value": "accent"
-          },
           {
             "name": "Primary Filled",
             "value": "primary-filled"
@@ -664,6 +654,19 @@
           {
             "name": "Danger",
             "value": "danger"
+          }
+        ]
+      },
+      {
+        "component": "select",
+        "name": "ctaSize",
+        "label": "CTA Size",
+        "value": "md",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Medium",
+            "value": "md"
           },
           {
             "name": "Small",
@@ -677,8 +680,10 @@
       },
       {
         "component": "select",
-        "name": "target",
+        "name": "ctaTarget",
         "label": "Open Link In",
+        "value": "_self",
+        "valueType": "string",
         "options": [
           {
             "name": "Same Tab",
