@@ -1,6 +1,13 @@
 const SIZES = ['sm', 'md', 'lg'];
 const TARGETS = ['_self', '_blank'];
-const VARIANT_RE = /^((primary|secondary|accent)-(filled|outline)|ghost|text-link|inverse|danger)$/;
+const VARIANTS = [
+  'primary-filled', 'primary-outline',
+  'secondary-filled', 'secondary-outline',
+  'accent-filled', 'accent-outline',
+  'ghost', 'text-link', 'inverse', 'danger',
+];
+
+const pick = (value, list, fallback) => (list.includes(value) ? value : fallback);
 
 export function getIconElement(cell, className) {
   if (!cell) return null;
@@ -44,30 +51,25 @@ export function buildCta(link, variant, size, target, iconBeforeCell, iconAfterC
   return p;
 }
 
-/** Blocks/items with CTA fields: find the variant cell, the link cell is the one before it. */
-export function decorateCtas(main) {
-  main.querySelectorAll('.block:not(.cta) > div').forEach((row) => {
-    const all = [...row.children];
-    const vIdx = all.findIndex((c) => VARIANT_RE.test(c.textContent.trim()));
-    if (vIdx < 1) return;
+/** One CTA child row: cells are link, variant, size, target, icon before, icon after. */
+export function buildCtaFromRow(row) {
+  const [linkCell, vCell, sCell, tCell, ibCell, iaCell] = [...row.children];
+  const link = linkCell?.querySelector('a[href]');
+  if (!link) return null;
+  return buildCta(
+    link,
+    pick(vCell?.textContent.trim(), VARIANTS, 'accent-filled'),
+    pick(sCell?.textContent.trim(), SIZES, 'md'),
+    pick(tCell?.textContent.trim(), TARGETS, '_self'),
+    ibCell,
+    iaCell,
+  );
+}
 
-    const [linkCell, vCell, sCell, tCell, ibCell, iaCell] = all.slice(vIdx - 1, vIdx + 5);
-    const variant = vCell.textContent.trim();
-    const size = sCell?.textContent.trim();
-    const target = tCell?.textContent.trim();
-    if (!SIZES.includes(size) || !TARGETS.includes(target)) return;
-
-    const consumed = [vCell, sCell, tCell, ibCell, iaCell].filter(Boolean);
-    const link = linkCell.querySelector('a[href]');
-    if (!link) {
-      linkCell.remove();
-      consumed.forEach((c) => c.remove());
-      return;
-    }
-
-    const cta = buildCta(link, variant, size, target, ibCell, iaCell);
-    consumed.forEach((c) => c.remove());
-    linkCell.replaceChildren(cta);
-    linkCell.classList.add('cta-item');
-  });
+/** Builds one container holding a button for each CTA child row. */
+export function buildCtaGroup(rows) {
+  const group = document.createElement('div');
+  group.className = 'cta-group';
+  rows.map(buildCtaFromRow).filter(Boolean).forEach((p) => group.append(p));
+  return group;
 }

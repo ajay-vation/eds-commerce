@@ -1,5 +1,8 @@
+import { buildCtaGroup } from '../../scripts/cta.js';
+
 const BLOCK_CLASS = 'section-header';
 const VARIANTS = ['left', 'center', 'split'];
+const CONTENT_ROWS = 3; // category, title, description
 
 function createEl(tag, className, ...children) {
   const el = document.createElement(tag);
@@ -21,15 +24,13 @@ export default function decorate(block) {
   const allRows = [...block.children];
   if (!allRows.length) return;
 
-  // grab the finished button before the DOM is rebuilt
-  const cta = block.querySelector('.cta-item .button-wrapper');
-  const ctaRow = cta?.closest('.block > div');
-  const rows = allRows.filter((r) => r !== ctaRow);
+  // first 3 rows are the block's own fields, every row after is one CTA child
+  const rows = allRows.slice(0, CONTENT_ROWS);
+  const ctaRows = allRows.slice(CONTENT_ROWS);
 
   const variant = getVariant(block);
   block.classList.add(`${BLOCK_CLASS}--${variant}`);
 
-  // 0: Eyebrow | 1: Heading | 2: Description
   const eyebrowCell = getCell(rows[0]);
   const headingCell = getCell(rows[1]);
   const descriptionCell = getCell(rows[2]);
@@ -58,8 +59,8 @@ export default function decorate(block) {
 
   const inner = createEl('div', `${BLOCK_CLASS}__inner`, contentWrap);
 
-  if (cta) {
-    inner.append(createEl('div', `${BLOCK_CLASS}__actions`, cta));
+  if (ctaRows.length) {
+    inner.append(createEl('div', `${BLOCK_CLASS}__actions`, buildCtaGroup(ctaRows)));
   }
 
   block.replaceChildren(inner);

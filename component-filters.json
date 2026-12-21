@@ -82,5 +82,11 @@
   {
     "id": "persona",
     "components": []
+  },
+  {
+    "id": "section-header",
+    "components": [
+      "cta-item"
+    ]
   }
 ]
