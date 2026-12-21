@@ -286,15 +286,15 @@
           }
         },
         {
-          "title": "CTA Button",
+          "title": "CTA Button (Item)",
           "id": "cta-item",
           "plugins": {
             "xwalk": {
               "page": {
                 "resourceType": "core/franklin/components/block/v1/block/item",
                 "template": {
-                  "name": "CTA",
-                  "model": "cta"
+                  "name": "CTA Item",
+                  "model": "cta-item"
                 }
               }
             }
