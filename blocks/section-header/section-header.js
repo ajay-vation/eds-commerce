@@ -8,7 +8,10 @@ const el = (tag, className, ...kids) => {
   return node;
 };
 
-const getCell = (row) => row?.firstElementChild || row || null;
+const getCell = (rows, index) => {
+  const row = rows[index];
+  return row?.firstElementChild || row || null;
+};
 
 const normalizeHref = (cell) => {
   if (!cell) return '';
@@ -22,15 +25,13 @@ export default function decorate(block) {
   const rows = Array.from(block.children);
   if (!rows.length) return;
 
-  const [
-    categoryCell,
-    titleCell,
-    descriptionCell,
-    ctaLabelCell,
-    ctaLinkCell,
-    variantCell,
-    customClassCell,
-  ] = rows.map(getCell);
+  const categoryCell = getCell(rows, 0);
+  const titleCell = getCell(rows, 1);
+  const descriptionCell = getCell(rows, 2);
+  const ctaLabelCell = getCell(rows, 3);
+  const ctaLinkCell = getCell(rows, 4);
+  const variantCell = getCell(rows, 5);
+  const customClassCell = getCell(rows, 6);
 
   const variant = VARIANTS.find((v) => v === (variantCell?.textContent || '').trim().toLowerCase()) || 'left';
   block.classList.remove(...VARIANTS.map((v) => `${BLOCK_CLASS}--${v}`));
