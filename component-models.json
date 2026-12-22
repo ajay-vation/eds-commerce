@@ -881,7 +881,7 @@
       },
       {
         "component": "select",
-        "name": "classes",
+        "name": "variant",
         "label": "Layout / Style Variant",
         "valueType": "string",
         "options": [
