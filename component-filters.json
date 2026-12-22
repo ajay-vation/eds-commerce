@@ -82,9 +82,5 @@
   {
     "id": "persona",
     "components": []
-  },
-  {
-    "id": "section-header",
-    "components": []
   }
 ]

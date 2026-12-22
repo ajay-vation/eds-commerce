@@ -70,10 +70,5 @@
       ]
     }
   ],
-  "filters": [
-    {
-      "id": "section-header",
-      "components": []
-    }
-  ]
+  "filters": []
 }
