@@ -1,0 +1,10 @@
+.embed-adaptive-form {
+  width: 100%;
+}
+
+.embed-adaptive-form__frame {
+  display: block;
+  width: 100%;
+  min-height: 540px;
+  border: 0;
+}

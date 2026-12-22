@@ -591,6 +591,23 @@
     ]
   },
   {
+    "id": "embed-adaptive-form",
+    "fields": [
+      {
+        "component": "text",
+        "name": "formUrl",
+        "label": "Adaptive Form URL",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "title",
+        "label": "Accessible Title",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
     "id": "feature-list",
     "fields": [
       {
