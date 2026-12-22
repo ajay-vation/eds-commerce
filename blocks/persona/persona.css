@@ -77,7 +77,7 @@
 .persona__champion-badge {
     padding: 0.1rem 0.7rem;
     border-radius: 1rem;
-    background-color: var(--primary-color);
+    background-color: var(--accent-color);
     color: var(--light-color);
     font-size: var(--body-font-size-xs);
     font-weight: var(--font-weight-medium);

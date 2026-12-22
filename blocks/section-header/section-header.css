@@ -28,7 +28,7 @@
     font-weight: var(--font-weight-medium);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--primary-color);
+    color: var(--accent-color);
 }
 
 .section-header__eyebrow strong,
@@ -165,7 +165,7 @@
     background-color: unset;
     padding: 0;
     border: 0;
-    color: var(--primary-color);
+    color: var(--accent-color);
 }
 
 @media (width >= 900px) {

@@ -157,7 +157,7 @@
   margin: 0 0 0.5rem;
   font-size: var(--body-font-size-xs);
   font-weight: var(--font-weight-medium);
-  color: var(--primary-color, #4338ca);
+  color: var(--accent-color, #4338ca);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }

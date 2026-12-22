@@ -46,8 +46,8 @@
 
 .supercharging .columns-row .columns-col {
     grid-column: span 2;
-    background-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
-    border: 1px solid var(--primary-color);
+    background-color: color-mix(in srgb, var(--accent-color) 20%, transparent);
+    border: 1px solid var(--accent-color);
     border-radius: 8px;
     padding: 24px;
     display: flex;

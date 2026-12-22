@@ -837,7 +837,7 @@ html[data-theme="dark"] header nav .nav-tools .icon-search img {
 }
 
 .theme-switcher .theme-toggle:focus-visible {
-    outline: 1px solid var(--link-color, var(--primary-color));
+    outline: 1px solid var(--link-color, var(--accent-color));
     outline-offset: 2px;
 }
 
