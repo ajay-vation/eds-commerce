@@ -45,8 +45,25 @@
             {
               "name": "Gradient",
               "value": "gradient"
+            },
+            {
+              "name": "Upload",
+              "value": "upload"
             }
           ]
+        },
+        {
+          "component": "aem-content",
+          "name": "backgroundUpload",
+          "label": "Upload Background Media",
+          "description": "Select an image or video from AEM Assets",
+          "valueType": "string",
+          "condition": {
+            "===": [
+              { "var": "background" },
+              "upload"
+            ]
+          }
         }
       ]
     }

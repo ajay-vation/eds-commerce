@@ -209,6 +209,31 @@ main > .section[data-theme="dark"] {
     padding: 0;
 }
 
+/* uploaded section background */
+main > .section.section--bg-upload {
+    position: relative;
+    overflow: hidden;
+    background-image: var(--section-bg-image);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+main > .section.section--bg-upload > .section-bg-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    z-index: 0;
+}
+
+main > .section.section--bg-upload > :not(.section-bg-media) {
+    position: relative;
+    z-index: 1;
+}
+
 .carousel-wrapper:has(> .carousel--hero),
 .carousel-wrapper:has(.carousel--hero) {
     width: 100%;

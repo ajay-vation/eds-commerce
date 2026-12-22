@@ -10,8 +10,9 @@ import {
   loadSections,
   loadCSS,
 } from './aem.js';
+
 /**
- * Moves all the attributes from a given elmenet to another given element.
+ * Moves all the attributes from a given element to another given element.
  * @param {Element} from the element to copy attributes from
  * @param {Element} to the element to copy attributes to
  */
@@ -51,6 +52,42 @@ export function moveInstrumentation(from, to) {
       .map(({ nodeName }) => nodeName)
       .filter((attr) => attr.startsWith('data-aue-') || attr.startsWith('data-richtext-')),
   );
+}
+
+/**
+ * Applies uploaded background media when a section uses background === 'upload'.
+ * @param {Element} main The main container element
+ */
+function decorateSectionBackgroundUploads(main) {
+  main.querySelectorAll(':scope > .section').forEach((section) => {
+    const bg = (section.dataset.background || '').trim().toLowerCase();
+    const uploadSrc = (
+      section.dataset.backgroundUpload
+      || section.dataset.backgroundupload
+      || ''
+    ).trim();
+
+    section.classList.remove('section--bg-upload');
+    section.querySelector(':scope > .section-bg-media')?.remove();
+    section.style.removeProperty('--section-bg-image');
+
+    if (bg !== 'upload' || !uploadSrc) return;
+
+    section.classList.add('section--bg-upload');
+
+    if (/\.(mp4|webm|ogg)(\?|#|$)/i.test(uploadSrc)) {
+      const video = document.createElement('video');
+      video.className = 'section-bg-media';
+      video.src = uploadSrc;
+      video.autoplay = true;
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      section.prepend(video);
+    } else {
+      section.style.setProperty('--section-bg-image', `url("${uploadSrc}")`);
+    }
+  });
 }
 
 /**
@@ -126,6 +163,7 @@ export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
+  decorateSectionBackgroundUploads(main);
   decorateBlocks(main);
   decorateButtons(main);
 }
@@ -163,6 +201,7 @@ async function loadLazy(doc) {
 
   const main = doc.querySelector('main');
   await loadSections(main);
+  decorateSectionBackgroundUploads(main);
 
   const { hash } = window.location;
   const element = hash ? doc.getElementById(hash.substring(1)) : false;
