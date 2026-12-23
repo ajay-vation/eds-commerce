@@ -11,6 +11,26 @@ import {
   loadCSS,
 } from './aem.js';
 
+const AEM_CLOUD_ORIGIN = (
+  window.hlx?.aemAssetOrigin
+  || window.hlx?.aemServerUrl
+  || document.querySelector('meta[name="aem-publish-url"]')?.content
+  || document.querySelector('meta[name="aem-author-url"]')?.content
+  || 'https://author-p127270-e1713202.adobeaemcloud.com'
+).replace(/\/$/, '');
+
+function resolveCloudAssetUrl(rawUrl) {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return '';
+
+  // Normalize accidental localhost:3000 asset URLs back to their path
+  const normalized = trimmed.replace(/^https?:\/\/localhost:\d+/i, '');
+  if (/^https?:\/\//i.test(normalized)) return normalized;
+
+  const path = normalized.startsWith('/') ? normalized : `/${normalized}`;
+  return `${AEM_CLOUD_ORIGIN}${path}`;
+}
+
 /**
  * Moves all the attributes from a given element to another given element.
  * @param {Element} from the element to copy attributes from
@@ -61,11 +81,12 @@ export function moveInstrumentation(from, to) {
 function decorateSectionBackgroundUploads(main) {
   main.querySelectorAll(':scope > .section').forEach((section) => {
     const bg = (section.dataset.background || '').trim().toLowerCase();
-    const uploadSrc = (
+    const rawUpload = (
       section.dataset.backgroundUpload
       || section.dataset.backgroundupload
       || ''
     ).trim();
+    const uploadSrc = resolveCloudAssetUrl(rawUpload);
 
     section.classList.remove('section--bg-upload');
     section.querySelector(':scope > .section-bg-media')?.remove();
