@@ -102,19 +102,30 @@ function decorateSectionClasses(main) {
     let rawClasses = (
       section.dataset.classes
       || section.dataset.cssclasses
+      || section.dataset.customClasses
+      || section.dataset.customclasses
       || section.getAttribute('classes')
       || ''
     ).trim();
 
     if (!rawClasses) {
-      section.querySelectorAll('.section-metadata > div').forEach((row) => {
-        const key = row.children[0]?.textContent?.trim().toLowerCase().replace(/\s+/g, '');
-        const val = row.children[1]?.textContent?.trim() || '';
+      section.querySelectorAll('.section-metadata > div, .section-metadata tr').forEach((row) => {
+        const cells = row.children;
+        const key = cells[0]?.textContent?.trim().toLowerCase().replace(/[\s_-]+/g, '');
+        const val = cells[1]?.textContent?.trim() || '';
         if (!rawClasses && (key === 'classes' || key === 'cssclasses' || key === 'style')) {
           rawClasses = val;
         }
       });
     }
+
+    // Debug what attributes actually exist on the section
+    // eslint-disable-next-line no-console
+    console.debug('Section class sources:', {
+      rawClasses,
+      dataset: { ...section.dataset },
+      aueProp: section.getAttribute('data-aue-prop'),
+    });
 
     if (!rawClasses) return;
 
