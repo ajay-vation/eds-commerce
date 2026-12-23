@@ -172,9 +172,10 @@
       },
       {
         "component": "text",
-        "name": "custom_classes",
+        "name": "classes",
         "label": "Custom CSS Class(es)",
-        "valueType": "string"
+        "valueType": "string",
+        "value": "default"
       }
     ]
   },
