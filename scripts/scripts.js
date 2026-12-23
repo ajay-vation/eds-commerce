@@ -88,6 +88,26 @@ export function moveInstrumentation(from, to) {
 }
 
 /**
+ * Applies custom CSS classes authored on the section.
+ * @param {Element} main The main container element
+ */
+function decorateSectionClasses(main) {
+  main.querySelectorAll(':scope > .section').forEach((section) => {
+    const raw = (
+      section.dataset.style
+      || section.dataset.classes
+      || section.dataset.customClasses
+      || section.dataset.customclasses
+      || ''
+    ).trim();
+
+    if (raw) {
+      section.classList.add(...raw.split(/[\s,]+/).filter(Boolean));
+    }
+  });
+}
+
+/**
  * Applies uploaded background media when a section uses background === 'upload'.
  * @param {Element} main The main container element
  */
@@ -207,6 +227,7 @@ export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
+  decorateSectionClasses(main);
   decorateSectionBackgroundUploads(main);
   decorateBlocks(main);
   decorateButtons(main);
