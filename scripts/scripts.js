@@ -11,30 +11,43 @@ import {
   loadCSS,
 } from './aem.js';
 
-const AEM_CLOUD_ORIGIN = (
-  window.hlx?.aemAssetOrigin
-  || window.hlx?.aemServerUrl
+const AEM_VIDEO_ORIGIN = (
+  window.hlx?.aemVideoOrigin
+  || window.hlx?.aemAssetOrigin
   || document.querySelector('meta[name="aem-publish-url"]')?.content
-  || document.querySelector('meta[name="aem-author-url"]')?.content
-  || 'https://author-p127270-e1713202.adobeaemcloud.com'
+  || 'https://publish-p127270-e1713202.adobeaemcloud.com'
 ).replace(/\/$/, '');
 
-function resolveCloudAssetUrl(rawUrl) {
+function resolveAssetUrl(rawUrl) {
   const trimmed = (rawUrl || '').trim();
   if (!trimmed) return '';
 
-  // Normalize accidental localhost:3000 asset URLs back to their path
-  const normalized = trimmed.replace(/^https?:\/\/localhost:\d+/i, '');
-  if (/^https?:\/\//i.test(normalized)) return normalized;
+  // Keep EDS media-bus images on the active site origin
+  if (trimmed.includes('/media_') || /^\/?en\/media_/i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed, window.location.origin);
+      return `${window.location.origin}${parsed.pathname}${parsed.search}`;
+    } catch {
+      return trimmed;
+    }
+  }
 
+  const normalized = trimmed.replace(/^https?:\/\/localhost:\d+/i, '');
   const path = normalized.startsWith('/') ? normalized : `/${normalized}`;
-  return `${AEM_CLOUD_ORIGIN}${path}`;
+
+  // Route DAM video paths to AEM Cloud instead of local EDS dev server
+  if (/^\/content\/dam\//i.test(path) && /\.(mp4|webm|ogg)(\?|#|$)/i.test(path)) {
+    return `${AEM_VIDEO_ORIGIN}${path}`;
+  }
+
+  if (/^https?:\/\//i.test(normalized)) return normalized;
+  return `${window.location.origin}${path}`;
 }
 
 /**
- * Moves all the attributes from a given element to another given element.
- * @param {Element} from the element to copy attributes from
- * @param {Element} to the element to copy attributes to
+- Moves all the attributes from a given element to another given element.
+- @param {Element} from the element to copy attributes from
+- @param {Element} to the element to copy attributes to
  */
 export function moveAttributes(from, to, attributes) {
   if (!attributes) {
@@ -60,9 +73,9 @@ function redirectRootToEnglish() {
 }
 
 /**
- * Move instrumentation attributes from a given element to another given element.
- * @param {Element} from the element to copy attributes from
- * @param {Element} to the element to copy attributes to
+- Move instrumentation attributes from a given element to another given element.
+- @param {Element} from the element to copy attributes from
+- @param {Element} to the element to copy attributes to
  */
 export function moveInstrumentation(from, to) {
   moveAttributes(
@@ -75,8 +88,8 @@ export function moveInstrumentation(from, to) {
 }
 
 /**
- * Applies uploaded background media when a section uses background === 'upload'.
- * @param {Element} main The main container element
+- Applies uploaded background media when a section uses background === 'upload'.
+- @param {Element} main The main container element
  */
 function decorateSectionBackgroundUploads(main) {
   main.querySelectorAll(':scope > .section').forEach((section) => {
@@ -86,7 +99,7 @@ function decorateSectionBackgroundUploads(main) {
       || section.dataset.backgroundupload
       || ''
     ).trim();
-    const uploadSrc = resolveCloudAssetUrl(rawUpload);
+    const uploadSrc = resolveAssetUrl(rawUpload);
 
     section.classList.remove('section--bg-upload');
     section.querySelector(':scope > .section-bg-media')?.remove();
@@ -99,12 +112,22 @@ function decorateSectionBackgroundUploads(main) {
     if (/\.(mp4|webm|ogg)(\?|#|$)/i.test(uploadSrc)) {
       const video = document.createElement('video');
       video.className = 'section-bg-media';
-      video.src = uploadSrc;
-      video.autoplay = true;
       video.muted = true;
+      video.defaultMuted = true;
+      video.setAttribute('muted', '');
+      video.autoplay = true;
       video.loop = true;
       video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.addEventListener('error', () => {
+        // eslint-disable-next-line no-console
+        console.warn('Section background video failed to load:', uploadSrc, video.error);
+        section.classList.remove('section--bg-upload');
+        video.remove();
+      });
+      video.src = uploadSrc;
       section.prepend(video);
+      video.play().catch(() => {});
     } else {
       section.style.setProperty('--section-bg-image', `url("${uploadSrc}")`);
     }
@@ -112,7 +135,7 @@ function decorateSectionBackgroundUploads(main) {
 }
 
 /**
- * load fonts.css and set a session storage flag
+- load fonts.css and set a session storage flag
  */
 async function loadFonts() {
   await loadCSS(`${window.hlx.codeBasePath}/styles/fonts.css`);
@@ -124,8 +147,8 @@ async function loadFonts() {
 }
 
 /**
- * Builds all synthetic blocks in a container element.
- * @param {Element} main The container element
+- Builds all synthetic blocks in a container element.
+- @param {Element} main The container element
  */
 function buildAutoBlocks() {
   try {
@@ -137,8 +160,8 @@ function buildAutoBlocks() {
 }
 
 /**
- * Decorates formatted links to style them as buttons.
- * @param {HTMLElement} main The main container element
+- Decorates formatted links to style them as buttons.
+- @param {HTMLElement} main The main container element
  */
 export function decorateButtons(main) {
   main.querySelectorAll('p a[href]').forEach((a) => {
@@ -176,8 +199,8 @@ export function decorateButtons(main) {
 }
 
 /**
- * Decorates the main element.
- * @param {Element} main The main element
+- Decorates the main element.
+- @param {Element} main The main element
  */
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
@@ -190,8 +213,8 @@ export function decorateMain(main) {
 }
 
 /**
- * Loads everything needed to get to LCP.
- * @param {Element} doc The container element
+- Loads everything needed to get to LCP.
+- @param {Element} doc The container element
  */
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
@@ -214,8 +237,8 @@ async function loadEager(doc) {
 }
 
 /**
- * Loads everything that doesn't need to be delayed.
- * @param {Element} doc The container element
+- Loads everything that doesn't need to be delayed.
+- @param {Element} doc The container element
  */
 async function loadLazy(doc) {
   loadHeader(doc.querySelector('header'));
@@ -235,8 +258,8 @@ async function loadLazy(doc) {
 }
 
 /**
- * Loads everything that happens a lot later,
- * without impacting the user experience.
+- Loads everything that happens a lot later,
+- without impacting the user experience.
  */
 function loadDelayed() {
   // eslint-disable-next-line import/no-cycle

@@ -59,11 +59,14 @@
           "description": "Select an image or video from AEM Assets",
           "valueType": "string",
           "condition": {
-            "===": [
-              { "var": "background" },
-              "upload"
-            ]
+            "===": [{ "var": "background" }, "upload"]
           }
+        },
+        {
+          "component": "text",
+          "name": "classes_custom",
+          "label": "Custom CSS Class(es)",
+          "valueType": "string"
         }
       ]
     }
