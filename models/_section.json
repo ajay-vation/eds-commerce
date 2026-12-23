@@ -64,10 +64,9 @@
         },
         {
           "component": "text",
-          "name": "classes",
+          "name": "style",
           "label": "Custom CSS Class(es)",
-          "valueType": "string",
-          "value": "default"
+          "valueType": "string"
         }
       ]
     }
