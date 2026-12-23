@@ -99,7 +99,23 @@ function decorateSectionClasses(main) {
       delete section.dataset.appliedClasses;
     }
 
-    const rawClasses = (section.dataset.classes || section.getAttribute('classes') || '').trim();
+    let rawClasses = (
+      section.dataset.classes
+      || section.dataset.cssclasses
+      || section.getAttribute('classes')
+      || ''
+    ).trim();
+
+    if (!rawClasses) {
+      section.querySelectorAll('.section-metadata > div').forEach((row) => {
+        const key = row.children[0]?.textContent?.trim().toLowerCase().replace(/\s+/g, '');
+        const val = row.children[1]?.textContent?.trim() || '';
+        if (!rawClasses && (key === 'classes' || key === 'cssclasses' || key === 'style')) {
+          rawClasses = val;
+        }
+      });
+    }
+
     if (!rawClasses) return;
 
     const tokens = rawClasses
