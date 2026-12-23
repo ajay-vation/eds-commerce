@@ -45,9 +45,9 @@ function resolveAssetUrl(rawUrl) {
 }
 
 /**
-- Moves all the attributes from a given element to another given element.
-- @param {Element} from the element to copy attributes from
-- @param {Element} to the element to copy attributes to
+ * Moves all the attributes from a given element to another given element.
+ * @param {Element} from the element to copy attributes from
+ * @param {Element} to the element to copy attributes to
  */
 export function moveAttributes(from, to, attributes) {
   if (!attributes) {
@@ -73,9 +73,9 @@ function redirectRootToEnglish() {
 }
 
 /**
-- Move instrumentation attributes from a given element to another given element.
-- @param {Element} from the element to copy attributes from
-- @param {Element} to the element to copy attributes to
+ * Move instrumentation attributes from a given element to another given element.
+ * @param {Element} from the element to copy attributes from
+ * @param {Element} to the element to copy attributes to
  */
 export function moveInstrumentation(from, to) {
   moveAttributes(
@@ -88,34 +88,8 @@ export function moveInstrumentation(from, to) {
 }
 
 /**
-- Applies custom CSS classes authored via the section `classes` field.
-- @param {Element} main The main container element
- */
-function decorateSectionClasses(main) {
-  main.querySelectorAll(':scope > .section').forEach((section) => {
-    const applied = section.dataset.appliedClasses;
-    if (applied) {
-      applied.split(/\s+/).filter(Boolean).forEach((cls) => section.classList.remove(cls));
-      delete section.dataset.appliedClasses;
-    }
-
-    const rawClasses = (section.dataset.classes || section.getAttribute('classes') || '').trim();
-    if (!rawClasses) return;
-
-    const tokens = rawClasses
-      .split(/[\s,]+/)
-      .map((token) => token.trim())
-      .filter(Boolean);
-
-    if (!tokens.length) return;
-    section.classList.add(...tokens);
-    section.dataset.appliedClasses = tokens.join(' ');
-  });
-}
-
-/**
-- Applies uploaded background media when a section uses background === 'upload'.
-- @param {Element} main The main container element
+ * Applies uploaded background media when a section uses background === 'upload'.
+ * @param {Element} main The main container element
  */
 function decorateSectionBackgroundUploads(main) {
   main.querySelectorAll(':scope > .section').forEach((section) => {
@@ -161,7 +135,7 @@ function decorateSectionBackgroundUploads(main) {
 }
 
 /**
-- load fonts.css and set a session storage flag
+ * load fonts.css and set a session storage flag
  */
 async function loadFonts() {
   await loadCSS(`${window.hlx.codeBasePath}/styles/fonts.css`);
@@ -173,8 +147,8 @@ async function loadFonts() {
 }
 
 /**
-- Builds all synthetic blocks in a container element.
-- @param {Element} main The container element
+ * Builds all synthetic blocks in a container element.
+ * @param {Element} main The container element
  */
 function buildAutoBlocks() {
   try {
@@ -186,8 +160,8 @@ function buildAutoBlocks() {
 }
 
 /**
-- Decorates formatted links to style them as buttons.
-- @param {HTMLElement} main The main container element
+ * Decorates formatted links to style them as buttons.
+ * @param {HTMLElement} main The main container element
  */
 export function decorateButtons(main) {
   main.querySelectorAll('p a[href]').forEach((a) => {
@@ -225,23 +199,22 @@ export function decorateButtons(main) {
 }
 
 /**
-- Decorates the main element.
-- @param {Element} main The main element
+ * Decorates the main element.
+ * @param {Element} main The main element
  */
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
-  decorateSectionClasses(main);
   decorateSectionBackgroundUploads(main);
   decorateBlocks(main);
   decorateButtons(main);
 }
 
 /**
-- Loads everything needed to get to LCP.
-- @param {Element} doc The container element
+ * Loads everything needed to get to LCP.
+ * @param {Element} doc The container element
  */
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
@@ -264,16 +237,14 @@ async function loadEager(doc) {
 }
 
 /**
-- Loads everything that doesn't need to be delayed.
-- @param {Element} doc The container element
+ * Loads everything that doesn't need to be delayed.
+ * @param {Element} doc The container element
  */
 async function loadLazy(doc) {
   loadHeader(doc.querySelector('header'));
 
   const main = doc.querySelector('main');
   await loadSections(main);
-  decorateSectionClasses(main);
-  decorateSectionBackgroundUploads(main);
 
   const { hash } = window.location;
   const element = hash ? doc.getElementById(hash.substring(1)) : false;
@@ -286,8 +257,8 @@ async function loadLazy(doc) {
 }
 
 /**
-- Loads everything that happens a lot later,
-- without impacting the user experience.
+ * Loads everything that happens a lot later,
+ * without impacting the user experience.
  */
 function loadDelayed() {
   // eslint-disable-next-line import/no-cycle
