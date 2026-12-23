@@ -88,6 +88,32 @@ export function moveInstrumentation(from, to) {
 }
 
 /**
+- Applies custom CSS classes authored via the section `classes` field.
+- @param {Element} main The main container element
+ */
+function decorateSectionClasses(main) {
+  main.querySelectorAll(':scope > .section').forEach((section) => {
+    const applied = section.dataset.appliedClasses;
+    if (applied) {
+      applied.split(/\s+/).filter(Boolean).forEach((cls) => section.classList.remove(cls));
+      delete section.dataset.appliedClasses;
+    }
+
+    const rawClasses = (section.dataset.classes || section.getAttribute('classes') || '').trim();
+    if (!rawClasses) return;
+
+    const tokens = rawClasses
+      .split(/[\s,]+/)
+      .map((token) => token.trim())
+      .filter(Boolean);
+
+    if (!tokens.length) return;
+    section.classList.add(...tokens);
+    section.dataset.appliedClasses = tokens.join(' ');
+  });
+}
+
+/**
 - Applies uploaded background media when a section uses background === 'upload'.
 - @param {Element} main The main container element
  */
@@ -207,6 +233,7 @@ export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
+  decorateSectionClasses(main);
   decorateSectionBackgroundUploads(main);
   decorateBlocks(main);
   decorateButtons(main);
@@ -245,6 +272,7 @@ async function loadLazy(doc) {
 
   const main = doc.querySelector('main');
   await loadSections(main);
+  decorateSectionClasses(main);
   decorateSectionBackgroundUploads(main);
 
   const { hash } = window.location;
